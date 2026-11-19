@@ -76,9 +76,8 @@ Err tablist_current_node_ix(TabList f[_1_], size_t out[_1_]) {
     if (f->tabs.len <= f->current_tab) fail_e("bad current tab");
 
     *out      = 0;
-    size_t ix = 0;
 
-    while (ix < f->current_tab) {
+    for (size_t ix = 0; ix < f->current_tab; ++ix) {
         *out += tab_node_count(arlfn(TabNode,at)(_tablist_tabs_(f),ix));
     }
 
