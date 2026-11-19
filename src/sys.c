@@ -198,7 +198,7 @@ path_is_reg_or_lnk(const char* path, bool out[_1_]) {
     struct stat st;
     if (stat(path, &st) != 0) {
         const int eno = errno;
-        if (eno != ENOENT) return err_fmt("%s", strerror(eno));
+        if (eno != ENOENT) return err_fmt("%s: %s", strerror(eno), path);
         return Ok;
     }
 
