@@ -52,10 +52,10 @@ Err tab_node_current_doc(TabNode n[_1_], HtmlDocPtr* out[_1_] );
 /* Node */
 /* getters */
 Err  tab_node_childs(TabNode dn[_1_], ArlOf(TabNode)* out[_1_]);
-static inline size_t tab_node_child_count(TabNode dn[_1_]) { return dn->childs->len; }
+Err tab_node_child_count(TabNode dn[_1_], size_t out[_1_]);
 static inline HtmlDocPtr* tab_node_doc(TabNode n[_1_]) { return &n->doc; }
 static inline bool
-tab_node_have_current_child(TabNode n[_1_]) {return n->current_ix != tab_node_child_count(n);}
+tab_node_have_current_child(TabNode n[_1_]) {return n->childs && n->childs->len != n->current_ix; }
 static inline TabNode*
 tab_node_current_child(TabNode n[_1_]) {return arlfn(TabNode, at)(n->childs, n->current_ix);}
 
@@ -89,14 +89,14 @@ tab_node_append_move_child(TabNode n[_1_], TabNode newnode[_1_]) {
     ArlOf(TabNode)* childs;
     try(tab_node_childs(n, &childs));
     try(arl_of_tab_node_append(childs, newnode));
-    n->current_ix = tab_node_child_count(n);
+    try( tab_node_child_count(n, &n->current_ix));
     return Ok;
 }
 
 
 static inline Err
 tab_node_set_last_as_current(TabNode n[_1_]) {
-    n->current_ix = tab_node_child_count(n);
+    try( tab_node_child_count(n, &n->current_ix));
     if (!n->current_ix) return Ok;
     --n->current_ix; /* the ix of last one */
     return Ok;
@@ -114,16 +114,14 @@ Err session_tab_node_print(
 );
 
 
-Err tab_node_get_child_index_of(TabNode n[_1_], TabNode child[_1_], size_t out[_1_]);
+Err tab_node_get_child_index_of(TabNode child[_1_], size_t out[_1_]);
 
 static inline Err
 tab_node_set_as_current(TabNode n[_1_]) {
-    n->current_ix = tab_node_child_count(n);
+    try( tab_node_child_count(n, &n->current_ix));
     TabNode* it = n->parent;
     while(it) {
-        size_t ix;
-        try( tab_node_get_child_index_of(it, n, &ix));
-        it->current_ix = ix;
+        try( tab_node_get_child_index_of(n, &it->current_ix));
         n = it;
         it = n->parent;
     }

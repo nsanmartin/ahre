@@ -46,7 +46,7 @@ Err tab_node_init_move_request(
     try(_tab_node_init_base_(n, parent));
     try( htmldoc_ptr_init_move_request(tab_node_doc(n), r, url_client, s, out));
 
-    n->current_ix = tab_node_child_count(n);
+    try(  tab_node_child_count(n, &n->current_ix));
     return Ok;
 }
 
@@ -260,14 +260,18 @@ Err  tab_node_childs(TabNode dn[_1_], ArlOf(TabNode)* out[_1_]) {
 
 
 Err
-tab_node_get_child_index_of(TabNode n[_1_], TabNode child[_1_], size_t out[_1_]) {
+tab_node_get_child_index_of(TabNode child[_1_], size_t out[_1_]) {
     ArlOf(TabNode)* tabchilds;
-    try(tab_node_childs(n, &tabchilds));
+    try(tab_node_childs(child->parent, &tabchilds));
 
     TabNode* beg = arlfn(TabNode, begin)(tabchilds);
-    TabNode* end = arlfn(TabNode, end)(tabchilds);
-    if (child < beg || end <= child) return "error: pointer not in range (tabnode not a child of)";
     *out = cast__(size_t)(child - beg);
     return Ok;
 }
 
+Err
+tab_node_child_count(TabNode dn[_1_], size_t out[_1_]) {
+    if (!dn->childs) fail_e("Tab Node with no childs");
+    *out = dn->childs->len;
+    return Ok;
+}
