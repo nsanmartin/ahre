@@ -764,7 +764,7 @@ Err
 urlstr_to_path_append(StrView url, Str out[_1_]) {
     Err err         = Ok;
     const char* beg = url.items;
-    char* end       = (char*)beg;
+    const char* end = (char*)beg;
 
     do {
         end        = memchr(beg, '/', url.items + url.len - beg);

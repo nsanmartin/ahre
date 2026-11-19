@@ -278,7 +278,7 @@ mkdir_p(StrView dirname) {
     Err err         = Ok;
     Str buf         = (Str){0};
     const char* beg = dirname.items;
-    char* end       = (char*)beg;
+    const char* end = (char*)beg;
 
     do {
         end        = memchr(beg, '/', dirname.items + dirname.len - beg);
