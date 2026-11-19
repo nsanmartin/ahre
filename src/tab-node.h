@@ -46,12 +46,12 @@ typedef TabNode* TabNodePtr;
 #define Hotl_Arl_T TabNodePtr
 #include <arl.h>
 
-TabNode* arl_of_tab_node_append(ArlOf(TabNode)* list, TabNode tn[_1_]);
+Err arl_of_tab_node_append(ArlOf(TabNode)* list, TabNode tn[_1_]);
 
 Err tab_node_current_doc(TabNode n[_1_], HtmlDocPtr* out[_1_] );
 /* Node */
 /* getters */
-static inline ArlOf(TabNode)* tab_node_childs(TabNode dn[_1_]) { return dn->childs; }
+Err  tab_node_childs(TabNode dn[_1_], ArlOf(TabNode)* out[_1_]);
 static inline size_t tab_node_child_count(TabNode dn[_1_]) { return dn->childs->len; }
 static inline HtmlDocPtr* tab_node_doc(TabNode n[_1_]) { return &n->doc; }
 static inline bool
@@ -86,8 +86,9 @@ static inline Err tab_node_current_node(TabNode n[_1_], TabNode* out[_1_]) {
 
 static inline Err
 tab_node_append_move_child(TabNode n[_1_], TabNode newnode[_1_]) {
-    if (!arl_of_tab_node_append(tab_node_childs(n), newnode))
-        return "error: mem failure arl";
+    ArlOf(TabNode)* childs;
+    try(tab_node_childs(n, &childs));
+    try(arl_of_tab_node_append(childs, newnode));
     n->current_ix = tab_node_child_count(n);
     return Ok;
 }
@@ -113,14 +114,7 @@ Err session_tab_node_print(
 );
 
 
-static inline Err
-tab_node_get_child_index_of(TabNode n[_1_], TabNode child[_1_], size_t out[_1_]) {
-    TabNode* beg = arlfn(TabNode, begin)(tab_node_childs(n));
-    TabNode* end = arlfn(TabNode, end)(tab_node_childs(n));
-    if (child < beg || end <= child) return "error: pointer not in range (tabnode not a child of)";
-    *out = cast__(size_t)(child - beg);
-    return Ok;
-}
+Err tab_node_get_child_index_of(TabNode n[_1_], TabNode child[_1_], size_t out[_1_]);
 
 static inline Err
 tab_node_set_as_current(TabNode n[_1_]) {
@@ -145,7 +139,9 @@ tab_node_find_node(TabNode tn[_1_], const char* line, TabNode* out[_1_]) {
     }
     size_t ix;
     try( parse_size_t_or_throw(&line, &ix, 10));
-    tn = arlfn(TabNode,at)(tab_node_childs(tn), ix);
+    ArlOf(TabNode)* childs;
+    try(tab_node_childs(tn, &childs));
+    tn = arlfn(TabNode,at)(childs, ix);
     if (!tn) return "invalid tab child";
     line = cstr_skip_space(line);
     //TODO1: do not require dot at the end

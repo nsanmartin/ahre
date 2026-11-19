@@ -209,8 +209,13 @@ cmd_tabs_info(CmdParams p[_1_]) {
     TabList* f = session_tablist(p->s);
     if (!range_was_set(&p->rp)) return tablist_info_tree(f, cmd_params_cmd_out(p));
 
-    Range r;
-    try(tablist_range_from_parsed_range(session_tablist(p->s), &p->rp, &r));
+
+    // We need to copy p->rp to the local stack to supress a false positive 
+    // warning by gcc, it is a known issue: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=105689
+    // It is better this than removing the warning from the build.
+    RangeParse rp = p->rp;
+    Range r       = (Range){0};
+    try( tablist_range_from_parsed_range(session_tablist(p->s), &rp, &r));
 
     StrView subcmd;
     if (cmd_params_pop_alpha(p, &subcmd)) {

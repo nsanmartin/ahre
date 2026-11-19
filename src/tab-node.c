@@ -127,17 +127,19 @@ static void _set_parent_to_all_(TabNode parent[_1_], ArlOf(TabNode) childs[_1_])
 
 static void _fix_childs_parents_(ArlOf(TabNode)* list) {
     for (TabNode* it = arlfn(TabNode,begin)(list); it != arlfn(TabNode,end)(list); ++it) {
-        _set_parent_to_all_(it, tab_node_childs(it));
+        if (it->childs)
+            _set_parent_to_all_(it, it->childs);
     }
 }
 
-TabNode* arl_of_tab_node_append(ArlOf(TabNode)* list, TabNode tn[_1_]) {
+Err arl_of_tab_node_append(ArlOf(TabNode)* list, TabNode tn[_1_]) {
     TabNode* res = NULL;
     TabNode* mem_location = list->items;
     res = arlfn(TabNode, append)(list, tn);
-    if (!res) return res;
+    if (!res) fail_e("arl append failure (TabNode)");
     if (mem_location && mem_location != list->items) { _fix_childs_parents_(list); }
-    return res;
+
+    return Ok;
 }
 
 Err tab_node_to_bookmark_description(TabNode n[_1_], Str description[_1_]) {
@@ -212,9 +214,12 @@ tab_node_current_doc(TabNode n[_1_], HtmlDocPtr* out[_1_] ) {
 
 size_t
 tab_node_count(TabNode n[_1_]) {
+    if (!n) return 0;
     size_t count = 1;
-    foreach__(TabNode,tab_node_childs(n),it) {
-        count += tab_node_count(it);
+    if (n->childs)  {
+        foreach__(TabNode,n->childs,it) {
+            count += tab_node_count(it);
+        }
     }
     return count;
 }
@@ -229,8 +234,11 @@ tab_node_current_node_ix(TabNode n[_1_], size_t out[_1_]) {
         n = arlfn(TabNode, at)(n->childs, n->current_ix);
         if (n) {
             ++*out;
-            for (size_t ix = 0; ix < prev->current_ix; ++ix)
-                *out += tab_node_count(arlfn(TabNode,at)(tab_node_childs(prev),ix));
+            for (size_t ix = 0; ix < prev->current_ix; ++ix) {
+                ArlOf(TabNode)* childs;
+                try(tab_node_childs(prev, &childs));
+                *out += tab_node_count(arlfn(TabNode,at)(childs,ix));
+            }
         }
     }
 
@@ -242,3 +250,24 @@ Err
 tab_node_show_title_cmd(CmdParams p[_1_], TabNode n[_1_]) {
     return tab_node_to_bookmark_description(n, cmd_out_std(cmd_params_cmd_out(p)));
 }
+
+
+Err  tab_node_childs(TabNode dn[_1_], ArlOf(TabNode)* out[_1_]) {
+    if (!dn->childs)  { *out = NULL;  fail_e("TabNode has no childs"); }
+    *out = dn->childs;
+    return Ok;
+}
+
+
+Err
+tab_node_get_child_index_of(TabNode n[_1_], TabNode child[_1_], size_t out[_1_]) {
+    ArlOf(TabNode)* tabchilds;
+    try(tab_node_childs(n, &tabchilds));
+
+    TabNode* beg = arlfn(TabNode, begin)(tabchilds);
+    TabNode* end = arlfn(TabNode, end)(tabchilds);
+    if (child < beg || end <= child) return "error: pointer not in range (tabnode not a child of)";
+    *out = cast__(size_t)(child - beg);
+    return Ok;
+}
+

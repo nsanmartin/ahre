@@ -1,6 +1,6 @@
 REPO_DIR = ..
 
-AHRE_CFLAGS = $(CFLAGS) -g -std=c2x -Wall -Wextra -Werror -pedantic -Wold-style-definition \
+AHRE_CFLAGS = $(CFLAGS) -O2 -g -std=c2x -Wall -Wextra -Werror -pedantic -Wold-style-definition \
 			-Wmissing-prototypes \
 			-Wunused-result \
 			-Wunused-function \

@@ -89,8 +89,7 @@ Err tablist_current_node_ix(TabList f[_1_], size_t out[_1_]) {
 
 static inline Err
 tablist_append_move_tree(TabList f[_1_], TabNode t[_1_]) {
-    if (!arl_of_tab_node_append(&f->tabs, t))  return "error: arl append failure";
-    return Ok;
+    return arl_of_tab_node_append(&f->tabs, t);
 }
 
 
