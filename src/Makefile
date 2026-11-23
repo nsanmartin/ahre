@@ -1,8 +1,8 @@
 REPO_DIR = ..
 
 # -fcf-protection=full 
-#
-AHRE_CFLAGS = $(CFLAGS) -O2 -g -std=c2x -Wall -Wextra -Werror -pedantic  \
+
+CFLAGS ?= -O2 -g -std=c2x -Wall -Wextra -Werror -pedantic  \
 			-D_FORTIFY_SOURCE=3 \
 			-D_GLIBCXX_ASSERTIONS \
 			-ftrivial-auto-var-init=zero \
@@ -24,6 +24,7 @@ AHRE_CFLAGS = $(CFLAGS) -O2 -g -std=c2x -Wall -Wextra -Werror -pedantic  \
 			-Winit-self \
 			-Wconversion
 
+AHRE_CFLAGS = $(CFLAGS)
 
 AHRE_CFLAGS += $(shell pkg-config --cflags libcurl)
 AHRE_CFLAGS += $(shell pkg-config --cflags lexbor)

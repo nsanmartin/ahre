@@ -5,4 +5,30 @@ _check_compiler_() {
         CC="$CComp" CFLAGS="$CFlags" make run_tests &&
         for f in build/test_*; do "./$f" || return 1; done
 }
-_check_compiler_ tcc "-DAHRE_REGEX_DISABLED -DAHRE_QUICKJS_DISABLED=1" && _check_compiler_ clang && _check_compiler_ gcc && make clean
+
+read -r -d '' TCCFLAGS << 'EOF'
+-O2 -g -std=c2x -Wall -Wextra -Werror -pedantic  \
+        -D_GLIBCXX_ASSERTIONS \
+        -ftrivial-auto-var-init=zero \
+        -fPIE   \
+        -fstack-protector-strong \
+        -fstack-clash-protection \
+        -Wold-style-definition \
+        -Wmissing-prototypes \
+        -Wunused-result \
+        -Wunused-function \
+        -Wunused-label \
+        -Wunused-variable \
+        -Wunused-value \
+        -Wuninitialized \
+        -Wshadow \
+        -Wformat \
+        -Wcast-align \
+        -Wnull-dereference \
+        -Winit-self \
+        -Wconversion
+EOF
+
+_check_compiler_ tcc "-DAHRE_REGEX_DISABLED -DAHRE_QUICKJS_DISABLED=1 $TCCFLAGS" \
+    && _check_compiler_ clang "$TCCFLAGS -D_FORTIFY_SOURCE=3" \
+    && _check_compiler_ gcc "$TCCFLAGS -D_FORTIFY_SOURCE=3" && make clean

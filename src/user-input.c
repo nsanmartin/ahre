@@ -47,7 +47,7 @@ typedef enum {
     keycmd_scroll_down
 } KeyCmd;
 
-static bool _is_cmd_char_(char c) {
+static bool _is_cmd_char_(unsigned char c) {
     return c == keycmd_dolar_sign
         || c == keycmd_left_parenthesis
         || c == keycmd_dot
@@ -113,7 +113,7 @@ _ui_vi_read_vi_mode_keys_(Session s[_1_], KeyCmd cmd[_1_]) {
             case KeyCtrl_P: *cmd = keycmd_prev_history; break; 
             default:
                 if (cast__(unsigned char)c < 0 || UCHAR_MAX < cast__(unsigned char)c) fail_e("fgetc overflow");
-                if (_is_cmd_char_(cast__(char)c)) {
+                if (_is_cmd_char_(cast__(unsigned char)c)) {
                     *cmd = (KeyCmd)c; break;
                 } else continue;
         }
@@ -122,7 +122,7 @@ _ui_vi_read_vi_mode_keys_(Session s[_1_], KeyCmd cmd[_1_]) {
 }
 
 static inline Err
-_raw_reditline_(char first, ArlOf(const_cstr) history[_1_], char* out[_1_]) {
+_raw_reditline_(unsigned char first, ArlOf(const_cstr) history[_1_], char* out[_1_]) {
     char buf[] = { first, '\0' };
     *out = reditline(NULL, buf, history);
     if (reditline_error(*out)) return *out;
@@ -145,8 +145,8 @@ ui_vi_mode_read_input(Session* s, const char* prompt, char* out[_1_]) {
         KeyCmd cmd = keycmd_null;
         while (!cmd)
             tryjmp(err, Reset_Termios, _ui_vi_read_vi_mode_keys_(s, &cmd));
-        if (_is_cmd_char_(cmd))
-            tryjmp(err, Reset_Termios, _raw_reditline_(cmd, session_input_history(s), out));
+        if (_is_cmd_char_(cast__(unsigned char)cmd))
+            tryjmp(err, Reset_Termios, _raw_reditline_(cast__(unsigned char)cmd, session_input_history(s), out));
         else break;
     }
 Reset_Termios:

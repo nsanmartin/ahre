@@ -2202,7 +2202,7 @@ static js_get__(url_search_params_size)
     if (!data) return JS_ThrowTypeError(ctx, "invalid URLSearchParams object");
     int res;
     Err err = int_from(&res, len__(data));
-    if (err) return JS_ThrowTypeError(ctx, err);
+    if (err) return JS_ThrowTypeError(ctx, "%s", err);
     return JS_NewInt32(ctx, res);
 }
 /* static void url_search_params_get_all(URLSearchParams *data, StrView name, ArlOf(Str) *out) */

@@ -696,7 +696,7 @@ static bool is_unicode_whitespace(const unsigned char* s, size_t remaining, size
 
     // 2-byte UTF-8 (U+0080-U+07FF)
     if ((s[0] & 0xE0) == 0xC0 && remaining >= 2 && is_utf8_continuation_byte(s[1])) {
-        uint16_t cp = ((s[0] & 0x1F) << 6) | (s[1] & 0x3F);
+        uint16_t cp = cast__(uint16_t)(((s[0] & 0x1F) << 6) | (s[1] & 0x3F));
         if (cp == 0x00A0) {        // no-break space
             *advance = 2;
             return true;
@@ -707,7 +707,7 @@ static bool is_unicode_whitespace(const unsigned char* s, size_t remaining, size
     // 3-byte UTF-8 (U+0800-U+FFFF)
     if ((s[0] & 0xF0) == 0xE0 && remaining >= 3 &&
         is_utf8_continuation_byte(s[1]) && is_utf8_continuation_byte(s[2])) {
-        uint32_t cp = ((s[0] & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);
+        uint32_t cp = cast__(uint32_t)(((s[0] & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F));
         // Common Unicode spaces: U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000
         if ((cp >= 0x2000 && cp <= 0x200A) || cp == 0x2028 || cp == 0x2029 || cp == 0x202F
             || cp == 0x205F || cp == 0x3000) {
