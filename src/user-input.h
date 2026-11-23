@@ -30,7 +30,6 @@ along with ahre; see the file LICENSE or see
 #include <unistd.h>
 
 #include "error.h"
-#include "isocline.h"
 #include "ranges.h"
 #include "cmd-out.h"
 
@@ -113,19 +112,8 @@ typedef struct {
     ReadUserInputCallback read;
 } UserInput;
 
-/* isocline */
-static inline Err init_user_input_history(void) {
-    ic_set_prompt_marker("", "");
-    ic_enable_brace_insertion(false);
-    ic_set_history(NULL, -1);
-    return Ok; //TODO: check errors
-}
 
-static inline Err ui_isocline_readline(Session* s, const char* prompt, char* out[_1_]) {
-    (void)s;
-    *out = ic_readline(prompt);
-    return Ok;
-}
+
 
 /* fgets */
 static inline Err ui_fgets_readline(Session* s, const char* prompt, char* out[_1_]) {
@@ -156,10 +144,6 @@ static inline Err ui_fgets_readline(Session* s, const char* prompt, char* out[_1
 }
 
 #define add_to_user_input_history(X) 
-
-static inline UserInput uinput_isocline(void) {
-    return (UserInput){.init=init_user_input_history, .read=ui_isocline_readline};
-}
 
 static inline UserInput uinput_fgets(void) {
     return (UserInput){.init=err_skip, .read=ui_fgets_readline};

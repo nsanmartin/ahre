@@ -11,7 +11,6 @@ CFLAGS+=-g -std=c2x -Wall -Wextra -Werror -pedantic -Wold-style-definition \
 		-DAHRE_DEBUG \
 		-I. \
 		-I$(REPO_DIR)/hotl/include \
-		-I$(REPO_DIR)/isocline/include \
 		-I$(QUICKJS_INCLUDE)
 
 
@@ -25,7 +24,7 @@ AHRE_OBJ=$(AHRE_SRCS:$(AHRE_SRCDIR)/%.c=$(AHRE_OBJDIR)/%.o)
 
 all: $(AHRE_BUILD)/ahre
 
-$(AHRE_BUILD)/ahre: $(AHRE_OBJ) $(AHRE_BUILD)/isocline.o $(QUICKJS_LIB)
+$(AHRE_BUILD)/ahre: $(AHRE_OBJ) $(QUICKJS_LIB)
 	$(CC) $(CFLAGS) -I$(HOME)/test/local/include/curl \
 		$(REPO_DIR)/ahre.c -o $@ \
 		$^ \
@@ -38,6 +37,7 @@ $(AHRE_OBJDIR)/%.o: $(AHRE_SRCDIR)/%.c $(AHRE_HEADERS) | $(AHRE_BUILD)
 		-c -o $@ \
 		$< 
 
+# deprecated
 $(AHRE_BUILD)/isocline.o:
 	$(CC) -c -I$(REPO_DIR)/isocline/include -o $@ $(REPO_DIR)/isocline/src/isocline.c
 

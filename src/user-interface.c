@@ -415,7 +415,6 @@ Clean:
 #define CMD_SESSION_INPUT \
     "Sets the 'input mode'.\nModes avalable are:\n" \
     "    fgets\n" \
-    "    isocline\n" \
     "    visual\n" 
 #define CMD_SESSION_JS \
     "Enable or disable js engine for session.\n" \

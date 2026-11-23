@@ -1,28 +1,36 @@
 REPO_DIR = ..
 
-# -fcf-protection=full 
+# -fcf-protection=full -- not suported in rpi
 
-CFLAGS ?= -O2 -g -std=c2x -Wall -Wextra -Werror -pedantic  \
-			-D_FORTIFY_SOURCE=3 \
-			-D_GLIBCXX_ASSERTIONS \
-			-ftrivial-auto-var-init=zero \
-			-fPIE   \
-			-fstack-protector-strong \
-			-fstack-clash-protection \
-			-Wold-style-definition \
-			-Wmissing-prototypes \
-			-Wunused-result \
-			-Wunused-function \
-			-Wunused-label \
-			-Wunused-variable \
-			-Wunused-value \
-			-Wuninitialized \
-			-Wshadow \
-			-Wformat \
-			-Wcast-align \
-			-Wnull-dereference \
-			-Winit-self \
-			-Wconversion
+CFLAGS ?= -O2 \
+	-D_FORTIFY_SOURCE=3 \
+	-Wall \
+	-Wcast-align \
+	-Wconversion \
+	-Werror \
+	-Wextra \
+	-Wformat=2 \
+	-Winit-self \
+	-Wl,-z,noexecstack \
+	-Wl,-z,now \
+	-Wl,-z,relro \
+	-Wmissing-prototypes \
+	-Wnull-dereference \
+	-Wold-style-definition \
+	-Wshadow \
+	-Wtrampolines \
+	-Wuninitialized \
+	-Wunused-function \
+	-Wunused-label \
+	-Wunused-result \
+	-Wunused-value \
+	-Wunused-variable \
+	-fPIE -pie \
+	-fstack-clash-protection \
+	-fstack-protector-strong \
+	-ftrivial-auto-var-init=zero \
+	-pedantic  
+
 
 AHRE_CFLAGS = $(CFLAGS)
 
@@ -45,8 +53,8 @@ AHRE_PREPROCESSED = $(AHRE_SRCS:$(AHRE_SRCDIR)/%.c=$(AHRE_OBJDIR)/__pre__%.c)
 
 all: $(AHRE_BUILD)/ahre
 
-AHRE_INCLUDE = -I. -I$(REPO_DIR)/hotl/include -I$(REPO_DIR)/isocline/include
-AHRE_DEPS    = $(AHRE_OBJ) $(AHRE_BUILD)/isocline.o
+AHRE_INCLUDE = -I. -I$(REPO_DIR)/hotl/include
+AHRE_DEPS    = $(AHRE_OBJ)
 
 ###########################
 ifdef AHRE_QUICKJS_DISABLED
@@ -94,8 +102,9 @@ $(AHRE_OBJDIR)/%.o: $(AHRE_SRCDIR)/%.c $(AHRE_HEADERS) | $(AHRE_BUILD)
 		-c -o $@ \
 		$< 
 
+# we dont add it as dependncy anymore
 $(AHRE_BUILD)/isocline.o:
-	$(CC) -c -I$(REPO_DIR)/isocline/include -o $@ $(REPO_DIR)/isocline/src/isocline.c
+	$(CC) $(AHRE_CFLAGS) -c -I$(REPO_DIR)/isocline/include -o $@ $(REPO_DIR)/isocline/src/isocline.c
 
 
 $(AHRE_BUILD):

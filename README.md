@@ -35,7 +35,6 @@ A text based web browser for the terminal.
 
 ## Git submodules:
 + hotl     (repo: https://codeberg.org/nsm/hotl)
-+ isocline (repo: https://github.com/daanx/isocline)
 + quickjs  (repo: https://github.com/quickjs-ng/quickjs)
 
 ## Build instructions

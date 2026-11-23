@@ -230,7 +230,7 @@ fail:
 Err _append_fopen(Str path[_1_], Url u, FILE* fp[_1_]);
 
 int test__append_fopen(void) {
-    Str   dirname = (Str){};
+    Str   dirname = (Str){0};
     Url   u       = (Url){0};
     FILE* fp      = 0x0;
 

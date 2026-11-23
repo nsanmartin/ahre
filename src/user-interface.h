@@ -47,14 +47,6 @@ static inline UserInterface ui_fgets(void) {
     };
 }
 
-static inline UserInterface ui_isocline(void) {
-    return (UserInterface) {
-        .uin            = uinput_isocline(),
-        .process_line   = process_line_line_mode,
-        .uout           = uout_line_mode()
-    };
-}
-
 static inline UserInterface ui_vi_mode(void) {
     return (UserInterface) {
         .uin            = uinput_vi_mode(),

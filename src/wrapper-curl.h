@@ -109,8 +109,8 @@ Err curlinfo_sz_download_incr(
 );
 
 
-CURLcode w_curl_global_init();
-void w_curl_global_cleanup();
+CURLcode w_curl_global_init(void);
+void w_curl_global_cleanup(void);
 void w_curl_free(void* p);
 Err w_curl_url_get_malloc(CurlUrlPtr cu, CURLUPart part, char* out[_1_]);
 

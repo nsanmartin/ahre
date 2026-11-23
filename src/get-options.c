@@ -53,9 +53,8 @@ static Err _read_data_opt_(CliParams cparams[_1_], const char* data, const char*
 static Err _read_input_opt_(SessionConf sconf[_1_], const char* optparam) {
     if (!optparam || !*optparam) return "invalid input option";
     if (!strcmp("fgets", optparam)) sconf->ui = ui_fgets();
-    else if (!strcmp("isocline", optparam)) sconf->ui = ui_isocline();
     else if (!strcmp("visual", optparam)) sconf->ui = ui_vi_mode();
-    else return "invalid input iterface: must be fgets or isocline";
+    else return "invalid input iterface: must be fgets or visual";
     return Ok;
 }
 
@@ -66,7 +65,7 @@ static Err _session_conf_from_options_(int argc, char* argv[], CliParams cparams
     try( ui_get_win_size(&nrows, &ncols));
 
     *sconf = (SessionConf) {
-        .ui             = ui_vi_mode(), //ui_isocline(),
+        .ui             = ui_vi_mode(),
         .ncols          = ncols,
         .nrows          = nrows
     };

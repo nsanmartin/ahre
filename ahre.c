@@ -69,7 +69,6 @@ static Err fetch_params(Session session[_1_], ArlOf(Request) urls[_1_], CmdOut c
 
 
 static Err _loop_(Session s[_1_], UserLine userln[_1_], CmdOut cout[_1_]) {
-    init_user_input_history();
     Err err      = Ok;
 
     while (!session_quit(s)) {

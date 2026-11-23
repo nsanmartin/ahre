@@ -26,7 +26,7 @@ along with ahre; see the file LICENSE or see
 #define mk_ul_from_buf(Buf, Len) (UserLine){.line=Buf,.len=Len,.ix=0}
 
 static int
-test_user_line_unskip() {
+test_user_line_unskip(void) {
     UserLine ul = mk_ul_from_lit("");
     user_line_unskip(&ul, 0);
     utest_assert(ul.ix == 0, fail);
@@ -52,7 +52,7 @@ fail:
 
 
 static int
-test_user_line_skip() {
+test_user_line_skip(void) {
     UserLine ul = mk_ul_from_lit("");
     user_line_skip(&ul, 0);
     utest_assert(ul.ix == 0, fail);
@@ -78,7 +78,7 @@ fail:
 
 
 static int
-test_user_line_skip_space() {
+test_user_line_skip_space(void) {
     UserLine ul = mk_ul_from_lit("");
     user_line_skip_space(&ul);
     utest_assert(ul.ix == 0, fail);
@@ -111,7 +111,7 @@ fail:
 
 
 static int
-test_user_line_match_char() {
+test_user_line_match_char(void) {
     UserLine ul    = mk_ul_from_lit(NULL);
     utest_assert(user_line_match_char(&ul, 'a') == false, fail); 
 
@@ -148,7 +148,7 @@ fail:
 
 
 static int
-test_user_line_match_last_char() {
+test_user_line_match_last_char(void) {
     CmdOut*   cout = &cmd_out_default();
     UserLine ul    = mk_ul_from_lit("");
     Err err        = user_line_match_last_char(&ul, 'x', cout);

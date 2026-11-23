@@ -7,28 +7,32 @@ _check_compiler_() {
 }
 
 read -r -d '' TCCFLAGS << 'EOF'
--O2 -g -std=c2x -Wall -Wextra -Werror -pedantic  \
-        -D_GLIBCXX_ASSERTIONS \
-        -ftrivial-auto-var-init=zero \
-        -fPIE   \
-        -fstack-protector-strong \
-        -fstack-clash-protection \
-        -Wold-style-definition \
-        -Wmissing-prototypes \
-        -Wunused-result \
-        -Wunused-function \
-        -Wunused-label \
-        -Wunused-variable \
-        -Wunused-value \
-        -Wuninitialized \
-        -Wshadow \
-        -Wformat \
-        -Wcast-align \
-        -Wnull-dereference \
-        -Winit-self \
-        -Wconversion
+-O2 \
+    -Wall \
+    -Wcast-align \
+    -Wconversion \
+    -Werror \
+    -Wextra \
+    -Wformat=2 \
+    -Winit-self \
+    -Wmissing-prototypes \
+    -Wnull-dereference \
+    -Wold-style-definition \
+    -Wshadow \
+    -Wtrampolines \
+    -Wuninitialized \
+    -Wunused-function \
+    -Wunused-label \
+    -Wunused-result \
+    -Wunused-value \
+    -Wunused-variable \
+    -fstack-clash-protection \
+    -fstack-protector-strong \
+    -ftrivial-auto-var-init=zero \
+    -pedantic
 EOF
 
+GCCFLAGFS="$TCCFLAGS -D_FORTIFY_SOURCE=3 -Wl,-z,noexecstack -Wl,-z,now -Wl,-z,relro -fPIE -pie"
 _check_compiler_ tcc "-DAHRE_REGEX_DISABLED -DAHRE_QUICKJS_DISABLED=1 $TCCFLAGS" \
-    && _check_compiler_ clang "$TCCFLAGS -D_FORTIFY_SOURCE=3" \
-    && _check_compiler_ gcc "$TCCFLAGS -D_FORTIFY_SOURCE=3" && make clean
+    && _check_compiler_ clang "$GCCFLAGS" \
+    && _check_compiler_ gcc "$GCCFLAGS" && make clean

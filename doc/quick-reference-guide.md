@@ -40,8 +40,8 @@ beginning with d).
 
 ## Modes
 
-Ahre has different "modes": two line modes (fgets and isocline) and a visual
-mode (vi). The main difference is that line modes only print what you ask for
+Ahre has two different "modes": line mode (fgets) and a visual
+mode (vi). The main difference is that line mode only prints what you ask for
 while vi mode shows a screen after each user input that does not print itself.
 Another difference is that the "session commands" must be preceeded by \ in
 visual mode while that's not neeed in line modes. So for example you type:

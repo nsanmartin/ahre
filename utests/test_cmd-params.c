@@ -22,7 +22,7 @@ along with ahre; see the file LICENSE or see
 
 
 static int
-test_cmd_match_prefix() {
+test_cmd_match_prefix(void) {
     CmdParams p = (CmdParams){0};
 
     utest_assert(cmd_match_prefix(svl("foo bar"), "foo", 3, &p), fail);

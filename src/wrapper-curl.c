@@ -238,10 +238,10 @@ Clean_Dup:
 
 
 CURLcode
-w_curl_global_init() { return curl_global_init(CURL_GLOBAL_DEFAULT); }
+w_curl_global_init(void) { return curl_global_init(CURL_GLOBAL_DEFAULT); }
 
 void
-w_curl_global_cleanup() { curl_global_cleanup(); }
+w_curl_global_cleanup(void) { curl_global_cleanup(); }
 
 Err
 w_curl_url_get_malloc(CURLU* cu, CURLUPart part, char* out[_1_]) {
