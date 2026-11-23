@@ -25,6 +25,7 @@ along with ahre; see the file LICENSE or see
 #include "textbuf.h"
 #include "range-parse.h"
 #include "str.h"
+#include "generic.h"
 
 /*
  * + . current line,
@@ -50,12 +51,13 @@ _parse_range_addr_delta_(const char* tk, RangeAddr out[_1_], const char* endptr[
     if (*tk == '+' || *tk == '-') {
         //TODO: what if "+  7778"?
         intmax_t i;
-        try( parse_ll_err(tk, &i, endptr));
+        try( parse_intmax_err(tk, &i, endptr));
         if (i > INT_MAX) { return "error: relative rnge too large"; }
         if (tk == *endptr) {
             out->delta = *tk == '-' ? -1 : 1;
             *endptr = tk + 1;
-        } else out->delta = i;
+        } else try(int_from(&out->delta, i));
+
         return Ok;
     }
     out->delta = 0;
@@ -76,7 +78,8 @@ _parse_range_addr_(const char* tk, RangeAddr out[_1_], const char* endptr[_1_], 
         ++*endptr;
         const char* end = strchr(*endptr, '/');
         if (end) {
-            size_t l = end - *endptr;
+            size_t l;
+            try(size_t_from(&l, end - *endptr));
             out->s   = (StrView){.items=*endptr, .len=l};
             return _parse_range_addr_delta_(*endptr+l+1, out, endptr);
         } else {

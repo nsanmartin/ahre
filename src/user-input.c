@@ -112,7 +112,8 @@ _ui_vi_read_vi_mode_keys_(Session s[_1_], KeyCmd cmd[_1_]) {
             case KeyCtrl_B: _ui_keystroke_ctrl_b_(s); *cmd = keycmd_scroll_down; break; 
             case KeyCtrl_P: *cmd = keycmd_prev_history; break; 
             default:
-                if (_is_cmd_char_(c)) {
+                if (cast__(unsigned char)c < 0 || UCHAR_MAX < cast__(unsigned char)c) fail_e("fgetc overflow");
+                if (_is_cmd_char_(cast__(char)c)) {
                     *cmd = (KeyCmd)c; break;
                 } else continue;
         }
@@ -277,7 +278,7 @@ user_line_skip_space(UserLine ul[_1_]) {
     if (user_line_is_exhausted(ul)) return;
     const char* beg = user_line_remaining(ul);
     const char* end = cstr_skip_space(beg);
-    user_line_skip(ul, end-beg);
+    user_line_skip(ul, cast__(size_t)(end-beg));
 }
 
 bool
@@ -328,7 +329,7 @@ Err
 user_line_parse_size_t_or_throw(UserLine ln[_1_], size_t* num, int base) {
     const char* cstr = user_line_remaining(ln);
     try( parse_size_t_or_throw(&cstr, num, base));
-    user_line_skip(ln, cstr - user_line_remaining(ln));
+    user_line_skip(ln, cast__(size_t)(cstr - user_line_remaining(ln)));
     return Ok;
 }
 
@@ -443,9 +444,9 @@ bool user_line_pop_rest(UserLine ul[_1_], StrView rest[_1_]) {
     char* othercmds            = (char*)strchr(rest->items, ';');
     if (othercmds) {
         /* user_line_remaining(ul) = othercmds + 1; */
-        user_line_skip(ul, 1 + othercmds - rest->items);
+        user_line_skip(ul, 1 + cast__(size_t)(othercmds - rest->items));
         othercmds[0] = '\0';
-        rest->len = othercmds - rest->items;
+        rest->len = cast__(size_t)(othercmds - rest->items);
     } else user_line_skip_all(ul);
     return true;
 }
@@ -545,7 +546,7 @@ user_line_parse_range(UserLine ln[_1_], int base, RangeParse out[_1_]) {
     StrView remaining = user_line_remaining_view(ln);
     const char* endptr = NULL;
     try( parse_range(remaining.items, out, &endptr,  base));
-    user_line_skip(ln, endptr - remaining.items);
+    user_line_skip(ln, cast__(size_t)(endptr - remaining.items));
     user_line_skip_space(ln);
     return Ok;
 }

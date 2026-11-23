@@ -1,6 +1,15 @@
 REPO_DIR = ..
 
-AHRE_CFLAGS = $(CFLAGS) -O2 -g -std=c2x -Wall -Wextra -Werror -pedantic -Wold-style-definition \
+# -fcf-protection=full 
+#
+AHRE_CFLAGS = $(CFLAGS) -O2 -g -std=c2x -Wall -Wextra -Werror -pedantic  \
+			-D_FORTIFY_SOURCE=3 \
+			-D_GLIBCXX_ASSERTIONS \
+			-ftrivial-auto-var-init=zero \
+			-fPIE   \
+			-fstack-protector-strong \
+			-fstack-clash-protection \
+			-Wold-style-definition \
 			-Wmissing-prototypes \
 			-Wunused-result \
 			-Wunused-function \
@@ -12,8 +21,8 @@ AHRE_CFLAGS = $(CFLAGS) -O2 -g -std=c2x -Wall -Wextra -Werror -pedantic -Wold-st
 			-Wformat \
 			-Wcast-align \
 			-Wnull-dereference \
-			-Winit-self
-			#-Wconversion
+			-Winit-self \
+			-Wconversion
 
 
 AHRE_CFLAGS += $(shell pkg-config --cflags libcurl)

@@ -17,10 +17,19 @@ along with ahre; see the file LICENSE or see
 <https://www.gnu.org/licenses/>.  */
 
 #include "re.h"
+#include "utils.h"
+#include "generic.h"
 #include <stdio.h>
 
 #ifndef AHRE_REGEX_DISABLED
 
+/* static Err */
+/* size_t_from_regoff_t(size_t sz[_1_], regoff_t ro) */
+/* { */
+/*     if (ro < 0 || (uintmax_t)ro > SIZE_MAX) return err_invalid_conversion(); */
+/*     *sz = (size_t)ro; */
+/*     return  Ok; */
+/* } */
 
 /* Err regex_search_next(const char* pattern, const char* string, size_t* off) { */
 
@@ -62,7 +71,7 @@ regex_maybe_find_next(const char* pattern, const char* string, size_t* off[1]) {
         return err_fmt("error executing regex, status: %d\n", status);
     }
 
-    **off = pmatch[0].rm_eo;
+    try(size_t_from(*off, pmatch[0].rm_eo));
 
     regfree(&regex);
 

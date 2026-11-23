@@ -158,7 +158,10 @@ Err textbuf_get_line_of_offset(TextBuf tb[_1_], size_t off, size_t* out) {
         ; it != arlfn(size_t,end)(eols)
         ; ++it
     ) {
-        if (off <= *it) { *out = 1 + it - arlfn(size_t,begin)(eols); return Ok; }
+        if (off <= *it) {
+            try(size_t_from(out, 1 + it - arlfn(size_t,begin)(eols)));
+            return Ok;
+        }
     }
     *out = len__(eols) + 1;
     return Ok;
@@ -167,7 +170,8 @@ Err textbuf_get_line_of_offset(TextBuf tb[_1_], size_t off, size_t* out) {
 Err textbuf_get_line_of(TextBuf tb[_1_], const char* ch, size_t* out) {
     char* bufbeg = textbuf_items(tb);
     if (ch < bufbeg) return "error: invalid char offset in textbuf";
-    size_t off = ch - bufbeg;
+    size_t off;
+    try(size_t_from(&off, ch - bufbeg));
     if (off >= textbuf_len(tb)) { return "error: offset out of textbuf"; }
     ArlOf(size_t)* eols = textbuf_eols(tb);
     const size_t* beg = arlfn(size_t, begin)(eols);
@@ -176,7 +180,9 @@ Err textbuf_get_line_of(TextBuf tb[_1_], const char* ch, size_t* out) {
     //TODO: use binsearch
     while (it < end && *it < off) 
         ++it;
-    if (textbuf_eol_count(tb)) *out = 2 + (it-beg);
+    if (textbuf_eol_count(tb))
+        try(size_t_from(out, 2 + (it-beg)));
+
     else *out = 1;
     return  Ok;
 }
@@ -220,12 +226,17 @@ Err textbuf_fit_lines(TextBuf tb[_1_], size_t maxlen) {
         size_t* to = from + 1;
 
         for ( ; to < arlfn(size_t,end)(&insertions) ; ++from, ++to) {
-            size_t increase = (1 + from - ibegin);
+            size_t increase = 0;
+            try(size_t_from(&increase, (1 + from - ibegin)));
             mod = _skip_mods_at_the_left_(mod, mend, *from, increase);
             mod = _move_mods_(mod, mend, *to, increase);
         }
 
-        for ( ; mod < mend ; ++mod) mod->offset += (1 + from - ibegin);
+        for ( ; mod < mend ; ++mod) {
+            size_t increment = 0;
+            try(size_t_from(&increment, 1 + from - ibegin));
+            mod->offset += increment;
+        }
     }
     arlfn(size_t, clean)(&insertions);
     return Ok;
@@ -237,9 +248,10 @@ Err textbuf_append_line_indexes(TextBuf tb[_1_]) {
     arlfn(size_t, clean)(&tb->eols);
 
     for(;it < end;) {
-        it = memchr(it, '\n', end-it);
+        it = memchr(it, '\n', cast__(size_t)(end-it));
         if (!it || it >= end) { break; }
-        size_t index =  (it - textbuf_items(tb));
+        size_t index;
+        try(size_t_from(&index, it - textbuf_items(tb)));
         if(NULL == arlfn(size_t, append)(&tb->eols, &index)) { return "arlfn failed to append"; }
         ++it;
     }
@@ -290,7 +302,7 @@ _regex_search_pattern_in_buf_(StrView pattern, const char* buf, size_t match_off
     try(str_append(&pattern_copy, pattern));
 
     const char* lastptr = pattern.items + pattern.len;
-    char last           = *lastptr;
+    char last           = *lastptr; /* will be either '\\0' or '/' */
     size_t match        = 0;
     size_t* pmatch      = &match;
     Err err             = regex_maybe_find_next(pattern_copy.items, buf, &pmatch);
@@ -340,11 +352,14 @@ _textbuf_range_parse_to_range_(
     size_t current_linenum;
     try( textbuf_get_current_line_number(tb, &current_linenum));
     switch (parse->beg.tag) {
-        case range_addr_beg_tag: range_out->beg = 1 + parse->beg.delta;
+        case range_addr_beg_tag:
+            try(size_t_from(&range_out->beg, 1 + parse->beg.delta));
             break;
-        case range_addr_curr_tag: range_out->beg = current_linenum + parse->beg.delta;
+        case range_addr_curr_tag:
+            range_out->beg = current_linenum + cast__(size_t)parse->beg.delta;
             break;
-        case range_addr_end_tag: range_out->beg = textbuf_line_count(tb) + parse->beg.delta;
+        case range_addr_end_tag:
+            range_out->beg = textbuf_line_count(tb) + cast__(size_t)parse->beg.delta;
             break;
         case range_addr_none_tag: /*?*/
              if (parse->end.tag == range_addr_none_tag) {
@@ -352,7 +367,8 @@ _textbuf_range_parse_to_range_(
                 return Ok;
              }
              return "unexpected none beg range";
-        case range_addr_num_tag: range_out->beg = parse->beg.n + parse->beg.delta;
+        case range_addr_num_tag:
+             range_out->beg = parse->beg.n + cast__(size_t)parse->beg.delta;
             break;
         case range_addr_search_tag:
             if (!parse->beg.s.len) {
@@ -370,15 +386,16 @@ _textbuf_range_parse_to_range_(
         default: return "error: invalid RangeParse beg tag";
     }
     switch (parse->end.tag) {
-        case range_addr_beg_tag: range_out->end = 1 + parse->beg.delta;
+        case range_addr_beg_tag:
+            try(size_t_from(&range_out->end, 1 + parse->beg.delta));
             break;
-        case range_addr_curr_tag: range_out->end = current_linenum + parse->end.delta;
+        case range_addr_curr_tag: range_out->end = current_linenum + cast__(size_t)parse->end.delta;
             break;
-        case range_addr_end_tag: range_out->end = textbuf_line_count(tb) + parse->end.delta;
+        case range_addr_end_tag: range_out->end = textbuf_line_count(tb) + cast__(size_t)parse->end.delta;
             break;
         case range_addr_none_tag: range_out->end = range_out->beg;
             break;
-        case range_addr_num_tag: range_out->end = parse->end.n + parse->end.delta;
+        case range_addr_num_tag: range_out->end = parse->end.n + cast__(size_t)parse->end.delta;
             break;
         case range_addr_search_tag:
             try(textbuf_search_pattern(tb, parse->end.s, match_offset));

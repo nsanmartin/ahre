@@ -46,7 +46,8 @@ size_t mem_count_ocurrencies(char* data, size_t len, char c) {
     size_t count = 0;
 
     for(;;) {
-        data = memchr(data, c, end-data);
+        if (end < data) break;
+        data = memchr(data, c, cast__(size_t)(end-data));
         if (!data || data >= end) { break; }
         ++count;
         ++data;
@@ -85,17 +86,18 @@ int memstr_cmp(const char* mem, size_t len, const char* cstr) {
 }
 
 
+//TODO0!: unittest
 static int
 mem_cmp(const char* m1, size_t l1, const char* m2, size_t l2) { 
     if (m1 == m2) return 0;
     if (!m1) return -1;
     if (!m2) return 1;
-    if (l1 != l2) {
-        const int subcmp = strncasecmp(m1, m2, l1);
-        if (subcmp) return subcmp;
-        return l2 - l1;
-    }
-    return strncasecmp(m1, m2, l1);
+    if (l1 == l2) return strncasecmp(m1, m2, l1);
+
+    const size_t minlen = l1 < l2 ? l1 : l2;
+    const int subcmp = strncasecmp(m1, m2, minlen);
+    if (subcmp) return subcmp;
+    return (l1 > l2) ? 1 : -1;
 }
 
 bool cstr_starts_with(const char* s, const char* t) {
@@ -221,7 +223,8 @@ Err mem_convert_to_utf8(
     char* outptr = (char*)*outbuf;
     const char* inbeg = inbuf;
     char const * inend = inbuf + inlen;
-    size_t inleft = inend - inbeg;
+    size_t inleft;
+    try(size_t_from(&inleft, inend - inbeg));
 
     for (; inbeg < inend;) {
         size_t nconv = iconv(cd, (char**)&inbeg, &inleft, (char**)&outptr, &outleft);
@@ -310,7 +313,7 @@ str_append_file(Str s[1], const char* filename)
     long long_size = ftell(fp.ptr);
     if (long_size < 0) { e=err_from(errno); goto Close; }
     size_t size;
-    try(cast_from(&size, long_size));
+    try(size_t_from(&size, long_size));
     if (fseek(fp.ptr, 0, SEEK_SET) != 0) { e=err_from(errno); goto Close; }
     rewind (fp.ptr);
 
@@ -405,7 +408,7 @@ strview_split(StrView s[_1__], char c) {
         return rv;
     }
 
-    size_t len = end - items__(s);
+    size_t len = cast__(size_t)(end - items__(s));
     if (end == items__(s)) {
         ++s->items;
         --s->len;
@@ -492,7 +495,7 @@ strview_split_line(StrView text[_1_]) {
     if (!line.len) return line;
     const char* nl = memchr(line.items, '\n', line.len);
     if (nl) {
-        line.len = nl - line.items;
+        line.len = cast__(size_t)(nl - line.items);
         text->items = nl + 1;
         text->len -= (line.len + 1);
     } else  {
@@ -530,7 +533,7 @@ str_contains(Str s[_1_], char c) { return len__(s) && memchr(items__(s), c, len_
 void
 str_trim_space(StrView* l) {
     l->items = cstr_skip_space(items__(l));
-    l->len = cstr_next_space(items__(l)) - items__(l);
+    l->len = cast__(size_t)(cstr_next_space(items__(l)) - items__(l));
 }
 
 
@@ -666,7 +669,7 @@ strview_trim_left_utf8_space(StrView s[_1_]) {
         } else break; // Invalid/incomplete sequence
     }
 
-    size_t skipped = p - s->items;
+    size_t skipped = cast__(size_t)(p - s->items);
     s->items = p;
     s->len -= skipped;
     return skipped;
@@ -767,8 +770,8 @@ urlstr_to_path_append(StrView url, Str out[_1_]) {
     const char* end = (char*)beg;
 
     do {
-        end        = memchr(beg, '/', url.items + url.len - beg);
-        size_t len = end ? (size_t)(end - beg) + 1 : url.len - (beg - url.items);
+        end        = memchr(beg, '/', cast__(size_t)(url.items + url.len - beg));
+        size_t len = end ? (size_t)(end - beg) + 1 : url.len - cast__(size_t)(beg - url.items);
 
         if (len && (len != 1 || *beg != '/'))
             try( str_append(out, sv(beg, len)));

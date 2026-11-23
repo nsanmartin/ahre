@@ -150,7 +150,7 @@ Err tab_node_to_bookmark_description(TabNode n[_1_], Str description[_1_]) {
         try(strview_join_lines_to_str(
             dom_node_text_view(dom_node_first_child(title)), description));
     else {
-        char* buf;
+        char* buf = NULL;
         try(url_cstr_malloc(*htmldoc_url(d), &buf));
         Err e = str_append(description, sv(buf));
         w_curl_free(buf);
@@ -194,7 +194,8 @@ Err session_tab_node_print(
     const TabNode* beg = it;
     const TabNode* end = arlfn(TabNode, end)(n->childs);
     for (; it != end; ++it) {
-        size_t subix = it-beg;
+        size_t subix;
+        try(size_t_from(&subix, it-beg));
         try( session_tab_node_print(it, subix, stack, current_node, out));
     }
     if (!stack->len) return "error: arl pop failure";

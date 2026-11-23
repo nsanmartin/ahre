@@ -67,8 +67,8 @@ qjs_interrupt_handler(JSRuntime *rt, void *opaque) {
 
     struct timespec now = *start;
     if (clock_gettime(CLOCK_MONOTONIC, &now) == -1) return 1;
-    uintmax_t delta_sec  = now.tv_sec - start->tv_sec;
-    uintmax_t delta_nano = now.tv_nsec - start->tv_nsec;
+    intmax_t delta_sec  = now.tv_sec - start->tv_sec;
+    intmax_t delta_nano = now.tv_nsec - start->tv_nsec;
     if  (delta_sec >= 1 || (delta_sec == 0 && delta_nano >= 999999999)) return 1;
     return 0;
 }
@@ -199,7 +199,9 @@ init_js_class(JsClass c[_1_], JSContext* ctx)
         else                  proto = JS_NewObject(ctx);
         if (JS_IsException(proto)) fail("could not initialize prototype instance for js class");
 
-        try(set_property_fn_list_len(ctx, proto, c->fn_list, c->fn_count));
+        int fn_count;
+        try(int_from(&fn_count, c->fn_count));
+        try(set_property_fn_list_len(ctx, proto, c->fn_list, fn_count));
 
         if (c->ctor) {
             JSValue ctor_fn = JS_NewCFunction2(ctx, c->ctor, c->name, 2, JS_CFUNC_constructor, 0);
@@ -1783,12 +1785,12 @@ mk_not_impl_fn(window, webkitConvertPointFromPageToNode)
 
 static js_get__(window_innerWidth) {
     (void)this;
-    return JS_NewFloat64(ctx, *session_ncols(JS_GetContextOpaque(ctx)) * 8);
+    return JS_NewFloat64(ctx, cast__(double)*session_ncols(JS_GetContextOpaque(ctx)) * 8.);
 }
 
 static js_get__(window_innerHeight) {
     (void)this;
-    return JS_NewFloat64(ctx, *session_nrows(JS_GetContextOpaque(ctx)) * 16);
+    return JS_NewFloat64(ctx, cast__(double)*session_nrows(JS_GetContextOpaque(ctx)) * 16.);
 }
 
 static js_get__(window_trustedTypes) { 
@@ -2198,7 +2200,10 @@ static js_get__(url_search_params_size)
 {
     URLSearchParams* data = JS_GetOpaque(this, URLSearchParams_class_id);
     if (!data) return JS_ThrowTypeError(ctx, "invalid URLSearchParams object");
-    return JS_NewInt32(ctx, len__(data));
+    int res;
+    Err err = int_from(&res, len__(data));
+    if (err) return JS_ThrowTypeError(ctx, err);
+    return JS_NewInt32(ctx, res);
 }
 /* static void url_search_params_get_all(URLSearchParams *data, StrView name, ArlOf(Str) *out) */
 /* { */

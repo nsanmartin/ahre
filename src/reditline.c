@@ -41,6 +41,7 @@ typedef enum {
     RlErrorReadingInput,
     RlErrorUnexpectedEmptyLine,
     RlErrorInvalidInput,
+    RlErrorFgets,
     RlErrorUnexpected
 } RlError;
 
@@ -55,10 +56,10 @@ switch_tty_to_raw_mode(struct termios prev_termios[_1_]) {
     if (tcgetattr(STDIN_FILENO, prev_termios) == -1) return "error: tcgetattr falure";
 
     struct termios new_termios = *prev_termios;
-    new_termios.c_iflag &= ~(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
-    new_termios.c_oflag &= ~(OPOST);
+    new_termios.c_iflag &= cast__(tcflag_t)~(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
+    new_termios.c_oflag &= cast__(tcflag_t)~(OPOST);
     new_termios.c_cflag |= (CS8);
-    new_termios.c_lflag &= ~(ECHO | ICANON | IEXTEN | ISIG);
+    new_termios.c_lflag &= cast__(tcflag_t)~(ECHO | ICANON | IEXTEN | ISIG);
     new_termios.c_cc[VMIN] = 1;
     new_termios.c_cc[VTIME] = 0;
     if (tcsetattr(STDIN_FILENO,TCSAFLUSH, &new_termios) < 0) return "error: tcsetattr failure";
@@ -174,7 +175,7 @@ rl_move_cursor(size_t num, char direction) {
     if (len < 0 || (len > 3))
         return RlErrorInvalidInput;
     buf[2 + len] = direction;
-    fwrite(buf, 1, 2 + len + 1, stdout);
+    fwrite(buf, 1, 2 + cast__(size_t)len + 1, stdout);
     return ReditlineOk;
 }
 
@@ -229,7 +230,7 @@ rl_unsafe_get_pos_char(ReditLine rl[1]) { return rl_buf(rl)->items[*rl_pos(rl)-1
 
 static
 RlError _rl_buf_from_history_(ReditLine rl[_1_], int direction) {
-    *rl_history_ix(rl) = *rl_history_ix(rl) + direction;
+    *rl_history_ix(rl) = *rl_history_ix(rl) + cast__(size_t)direction;
     const_cstr* entry = rl_history_entry(rl); 
     if (!entry) return RlErrorHistoryIndexOutOfRange;
     rlbuf_reset(rl_buf(rl));
@@ -388,6 +389,7 @@ static RlError
 rl_edit(ReditLine rl[_1_]) {
     while (1) {
         int c = fgetc(stdin);
+
         switch (c) {
             case KeyCtrl_A: rl_try(rl_move_beg(rl)); break;
             case KeyCtrl_E: rl_try(rl_move_end(rl)); break;
@@ -416,8 +418,9 @@ rl_edit(ReditLine rl[_1_]) {
                            break;
             default: {
                 if (c == EOF) return rl_erase_and_cleanup(rl);
+                if (cast__(unsigned char)c < 0 || UCHAR_MAX < cast__(unsigned char)c) return RlErrorFgets;
                 if (!isprint(c)) break;
-                rl_try(rl_insert_char(rl, c));
+                rl_try(rl_insert_char(rl, cast__(char)c));
                 break;
             }
         }

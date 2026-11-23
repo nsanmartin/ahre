@@ -171,7 +171,8 @@ get_failed_indexes(ArlOf(CurlPtr) easies[_1_], ArlOf(CurlMultiSgPtr) failed[_1_]
     foreach__(CurlMultiSgPtr, failed, f) {
         foreach__(CurlPtr, easies, easy) {
             if ((*f)->easy_handle == *easy) {
-                size_t ix = easy - first_easy;
+                size_t ix;
+                try(size_t_from(&ix, easy - first_easy));
                 if(!arlfn(size_t, append)(indexes, &ix)) return "error: arl append failure";
                 break;
             }
@@ -307,7 +308,7 @@ Err curl_lexbor_fetch_document(
 
     if (histentry->size_download_t < 0)
         try(msg__(cmd_out, svl("CURLINFO_SIZE_DOWNLOAD_T is negative")));
-    else *htmldoc_curlinfo_sz_download(htmldoc) = histentry->size_download_t;
+    else try(size_t_from(htmldoc_curlinfo_sz_download(htmldoc), histentry->size_download_t));;
 
     try( _lexbor_parse_chunk_end_(htmldoc));
     try( _set_htmldoc_url_with_effective_url_(easy, htmldoc));

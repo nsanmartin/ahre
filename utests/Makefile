@@ -12,10 +12,10 @@ SANITIZE_FLAGS:= -fsanitize=leak,address,undefined,null,bounds,pointer-overflow
 
 run_tests: run_test_ed_write run_test_range run_test_buf run_test_error run_test_iconv \
 	run_test_url run_test_cmd-params run_test_user-input run_test_reditline \
-	run_test_htmldoc
+	run_test_htmldoc run_test_str
 
 all_tests: test_ed_write test_range test_buf test_error test_iconv test_url \
-	test_cmd-params test_user-input test_reditline test_htmldoc
+	test_cmd-params test_user-input test_reditline test_htmldoc test_str
 
 run_test_ed_write: test_ed_write
 	../build/test_ed_write
@@ -48,6 +48,8 @@ run_test_reditline: test_reditline
 run_test_htmldoc: test_htmldoc
 	../build/test_htmldoc
 
+run_test_str: test_str
+	../build/test_str
 
 test_range: $(AHRE_UTESTS)/test_range.c $(AHRE_BUILD)/isocline.o \
 	$(AHRE_BUILD)/session.o $(AHRE_BUILD)/textbuf.o $(AHRE_BUILD)/url-client.o \
@@ -72,7 +74,8 @@ test_buf: $(AHRE_UTESTS)/test_buf.c $(AHRE_BUILD)/str.o $(AHRE_BUILD)/sys.o $(AH
 		-o $(AHRE_BUILD)/$@ $^ \
 		-lcurl -llexbor
 
-test_error: $(AHRE_UTESTS)/test_error.c 
+test_error: $(AHRE_UTESTS)/test_error.c \
+	$(AHRE_BUILD)/utils.o $(AHRE_BUILD)/str.o $(AHRE_BUILD)/sys.o
 	$(CC) $(AHRE_CFLAGS) $(SANITIZE_FLAGS) $(AHRE_INCLUDE) -I. -I$(AHRE_UTESTS) \
 		-o $(AHRE_BUILD)/$@ $^ \
 		-lcurl -llexbor
@@ -157,3 +160,9 @@ test_htmldoc: $(AHRE_UTESTS)/test_htmldoc.c \
 	$(CC) $(AHRE_CFLAGS) $(SANITIZE_FLAGS) $(AHRE_INCLUDE) -I. -I$(AHRE_UTESTS) \
 		-o $(AHRE_BUILD)/$@ $^  \
 		-lcurl -llexbor -lm
+
+
+test_str:$(AHRE_UTESTS)/test_str.c \
+	$(AHRE_BUILD)/error.o $(AHRE_BUILD)/sys.o $(AHRE_BUILD)/utils.o
+	$(CC) $(AHRE_CFLAGS) $(SANITIZE_FLAGS) $(AHRE_INCLUDE) -I. -I$(AHRE_UTESTS) \
+		-o $(AHRE_BUILD)/$@ $^ 

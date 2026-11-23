@@ -17,11 +17,16 @@ along with ahre; see the file LICENSE or see
 <https://www.gnu.org/licenses/>.  */
 
 #include <errno.h>
+#include <inttypes.h>
 
 #include "utils.h"
 
-Err _err_int_overflow_ = "int overflow";
-Err err_int_overflow(void) { return _err_int_overflow_; }
+Err _err_invalid_conversion_ = "error: invalid conversion";
+Err err_invalid_conversion(void) { return _err_invalid_conversion_; }
+
+Err _err_overflow_ = "error: overflow";
+Err err_overflow(void) { return _err_overflow_; }
+
 
 const char _base36digits[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
@@ -50,7 +55,7 @@ Err int_to_hex_str(intmax_t i, char* buf, size_t size , size_t len[_1_]) {
     return Ok;
 }
 
-const char* parse_ull(const char* tk, uintmax_t* ullp) {
+const char* parse_uintmax(const char* tk, uintmax_t* ullp) {
     if (!tk || !*tk) { return NULL; }
     char* endptr = 0x0;
     *ullp = strtoull(tk, &endptr, 10);
@@ -86,12 +91,12 @@ Err parse_size_t_or_throw(const char** strptr, size_t* num, int base) {
 }
 
 
-Err parse_ll_err(const char* tk, intmax_t llp[_1_], const char* endptr[_1_]) {
+Err parse_intmax_err(const char* tk, intmax_t imax[_1_], const char* endptr[_1_]) {
     if (!tk) return "error parsing ll: NULL received";
     if (!*tk) return "error parsing ll: \"\\0\" received";
     errno = 0;
-    *llp = strtoll(tk, (char**)endptr, 10);
-    if (ERANGE == errno && (LLONG_MAX == *llp || LLONG_MIN == *llp))
+    *imax = strtoimax(tk, (char**)endptr, 10);
+    if (ERANGE == errno && (INTMAX_MAX == *imax || INTMAX_MIN == *imax))
        return err_fmt("error: %s", strerror(errno));
     return Ok;
 }
@@ -110,18 +115,46 @@ Err parse_size_t_err(const char* tk, size_t out[_1_], const char* endptr[_1_], i
 
 Err
 char_from_int(char c[1], int i) {
-    if (i < CHAR_MIN || CHAR_MAX < i) return err_int_overflow();
+    if (i < CHAR_MIN || CHAR_MAX < i) return err_invalid_conversion();
     *c = (char)i;
     return Ok;
 }
 
 
+
 Err
-size_t_from_long(size_t sz[1], long l)
+size_t_from_intmax(size_t sz[1], intmax_t imax)
 {
-    if (l < 0) return err_from("negative long cannot be casted to size_t");
-    if (SIZE_MAX < (long long unsigned)l) return err_from("long too large to cast it to size_t");
-    *sz = (size_t)l;
+    if (imax < 0) return err_invalid_conversion();
+    else if (imax > 0 && (uintmax_t)imax > SIZE_MAX) return err_invalid_conversion();
+    *sz = (size_t)imax;
+    return Ok;
+}
+
+
+Err
+int_from_intmax(int i[1], intmax_t imax)
+{
+    if (imax < INT_MIN || INT_MAX < imax) return err_invalid_conversion();
+    *i = (int)imax;
+    return Ok;
+}
+
+
+Err
+int_from_size_t(int i[1], size_t sz)
+{
+    if (sz > INT_MAX) return err_invalid_conversion();
+    *i = (int)sz;
+    return Ok;
+}
+
+
+Err
+uint_from_uintmax(unsigned ui[1], uintmax_t uimax)
+{
+    if (uimax > UINT_MAX) return err_invalid_conversion();
+    *ui = (unsigned)uimax;
     return Ok;
 }
 

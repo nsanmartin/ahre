@@ -37,6 +37,8 @@ along with ahre; see the file LICENSE or see
     unsigned: true\
 )
 
+#include <stddef.h>
+
 #include "cmd-params.h"
 #include "draw.h"
 #include "utils.h"
@@ -66,7 +68,29 @@ along with ahre; see the file LICENSE or see
 #define arl_append_zero(Type, Arl, Ptr) ((Ptr = arlfn(Type,append)(Arl,&(Type){0})) \
     ? Ok : err_fmt("error: arl_append failure ("__FILE__":%d)", __LINE__))
 
-#define cast_from(To, From) _Generic((To),\
-    size_t*:_Generic((From), long: size_t_from_long)\
+
+#define size_t_from(To, From) _Generic((From),\
+    intmax_t:  size_t_from_intmax,\
+    long long: size_t_from_intmax,\
+    int:       size_t_from_intmax\
+)(To,From)
+
+
+#define int_from(To, From) _Generic((From),\
+    size_t:   int_from_size_t,\
+    intmax_t: int_from_intmax \
+)(To,From)
+
+
+#define uint_from(To, From) _Generic((From),\
+    uintmax_t: uint_from_uintmax \
+)(To,From)
+
+
+#define size_t_add(To, From) _Generic((From),\
+    long long int: size_t_add_intmax,\
+    long int:      size_t_add_intmax,\
+    int:           size_t_add_intmax\
 )(To, From)
+
 #endif

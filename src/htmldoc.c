@@ -1570,12 +1570,19 @@ static int colwidth_cmp(const void* a, const void* b) {
         ColWidth*: (C)->w / (1+(C)->splits), const ColWidth*: (C)->w / (1+(C)->splits))
     const ColWidth* A = a;
     const ColWidth* B = b;
-    return (splitted_col_width__(A) + (B)->splits) - (splitted_col_width__(B) + (A)->splits);
+    const size_t left = (splitted_col_width__(A) + (B)->splits);
+    const size_t right =  (splitted_col_width__(B) + (A)->splits);
+    if (left == right) return 0;
+    else if (left < right) return -1;
+    else return 1;
 }
+
 static int colwidth_cmp_ix(const void* a, const void* b) {
     const ColWidth* A = a;
     const ColWidth* B = b;
-    return A->ix - B->ix;
+    if (A->ix == B->ix) return 0;
+    else if (A->ix < B->ix) return -1;
+    else return 1;
 }
 
 #define col_width__(C) _Generic((C),ColWidth*: ((C)->w / (1+(C)->splits)))
@@ -1612,7 +1619,8 @@ get_unsplitted_columns_widths(DrawTable table[_1_], ArlOf(ColWidth) out[_1_]) {
 #define mk_coordinates(R,C) (Coordinates){.row=(R),.col=(C)}
     foreach__(DrawRow, table, row) {
         foreach__(DrawTextBuf, row, cell) {
-            size_t ncol = ncol__(row, cell);
+            size_t ncol;
+            try(size_t_from(&ncol, ncol__(row, cell)));
             if (len__(out) < ncol) return err_internal("expecting col width calculated already");
 
             /* get the col, or append it if it wasnt already appended */
@@ -1699,7 +1707,8 @@ static Err
 split_column(DrawTable table[_1_], ColWidth cw[_1_], ArlOf(ColWidth) cwidths[_1_], ColSpan colspan[_1_]) {
     foreach__(DrawRow, table, row) {
         size_t ncol = cw->ix;
-        size_t nrow = nrow__(table,row);
+        size_t nrow;
+        try(size_t_from(&nrow, nrow__(table,row)));
         DrawTextBuf* cell = arlfn(DrawTextBuf,at)(row, cw->ix);
         if (!cell || !cell->buf.len) continue;
         size_t length  = colspan_get_actual_length(colspan, (Coordinates){.row=nrow, .col=ncol}, cw, cwidths);
@@ -1915,7 +1924,8 @@ cell_part_horizontal_len(CellPart c[_1_]) {
 static Err splitted_table_row_vertical_lengths(SplittedTable t[_1_], ArlOf(size_t) rows_vlengths[_1_]) {
     SplittedRow* table_beg = arlfn(SplittedRow,begin)(t);
     foreach__(SplittedRow, t, row) {
-        size_t nrow = row - table_beg;
+        size_t nrow;
+        try(size_t_from(&nrow, row - table_beg));
 
         if (len__(rows_vlengths) < nrow) return "error: missing row lenght";
         if (len__(rows_vlengths) == nrow && !arlfn(size_t,append)(rows_vlengths, &((size_t){0})))
@@ -1936,10 +1946,12 @@ splitted_table_col_horizonal_lengths(SplittedTable t[_1_], ColSpan colspan[_1_],
 
     foreach__(SplittedRow, t, row) {
         SplittedCell* row_beg = arlfn(SplittedCell,begin)(row);
-        size_t nrow = row - arlfn(SplittedRow,begin)(t);
+        size_t nrow;
+        try(size_t_from(&nrow, row - arlfn(SplittedRow,begin)(t)));
 
         foreach__(SplittedCell, row, cell) {
-            size_t ncol = cell - row_beg;
+            size_t ncol;
+            try(size_t_from(&ncol, cell - row_beg));
             if (len__(cols_hlengths) < ncol) return err_internal("missing row length");
             if (len__(cols_hlengths) == ncol
             && !arlfn(size_t,append)(cols_hlengths, &((size_t){0})))
@@ -1972,14 +1984,16 @@ splitted_table_col_horizonal_lengths(SplittedTable t[_1_], ColSpan colspan[_1_],
    0.  */
 static unsigned
 parse_colspan(DomNode n) {
-    StrView colspan = dom_node_attr_value(n, svl("colspan"));
-    long    res     = 0;
-    Str     buf     = (Str){0};
+    StrView colspan          = dom_node_attr_value(n, svl("colspan"));
+    uintmax_t parse = 0;
+    unsigned res             = 0;
+    Str     buf              = (Str){0};
 
-    if (colspan.len && !str_append_z(&buf, colspan) && !parse_l(buf.items, &res))
-        res = 0;
+    if (colspan.len && !str_append_z(&buf, colspan) && !parse_uintmax(buf.items, &parse))
+        parse = 0;
     str_clean(&buf);
-    return (res < 0 || res > UINT_MAX) ? 0 : res;
+    if (Ok != uint_from(&res, parse)) return 0;
+    return res;
 }
 
 
@@ -2102,7 +2116,8 @@ draw_splitted_table(
     DrawTextBuf   text[_1_]
 ) {
     foreach__(SplittedRow, splitted_table, row) {
-        size_t nrow = row - arlfn(SplittedRow,begin)(splitted_table);
+        size_t nrow;
+        try(size_t_from(&nrow, row - arlfn(SplittedRow,begin)(splitted_table)));
         size_t* row_vertical_len = arlfn(size_t,at)(rows_vlengths,nrow);
         if (!row_vertical_len) return err_internal("unexpected empty arl");
 
@@ -2110,7 +2125,8 @@ draw_splitted_table(
         for (; subrow < *row_vertical_len; ++subrow) {
 
             foreach__(SplittedCell, row, cell) {
-                size_t ncol = cell - arlfn(SplittedCell,begin)(row);
+                size_t ncol;
+                try(size_t_from(&ncol, cell - arlfn(SplittedCell,begin)(row)));
 
                 unsigned span_value = colspan_get_interpreted(colspan, (Coordinates){.row=nrow,.col=ncol});
                 if (!span_value) continue;
@@ -2349,11 +2365,13 @@ htmldoc_scripts_range_from_parsed_range( HtmlDoc h[_1_], RangeParse p[_1_], Rang
         case range_addr_search_tag:
              return "invalid range.beg address for scripts";
         case range_addr_beg_tag:
-             try(set__(&r->beg, p->beg.delta));
+             try(size_t_from(&r->beg, p->beg.delta));
             break;
-        case range_addr_end_tag: r->beg = script_max + p->beg.delta;
+        case range_addr_end_tag:
+            r->beg = script_max + cast__(size_t)p->beg.delta;
             break;
-        case range_addr_num_tag: r->beg = p->beg.n + p->beg.delta;
+        case range_addr_num_tag:
+            r->beg = p->beg.n + cast__(size_t)p->beg.delta;
             break;
         default: return "error: invalid RangeParse beg tag";
     }
@@ -2362,13 +2380,16 @@ htmldoc_scripts_range_from_parsed_range( HtmlDoc h[_1_], RangeParse p[_1_], Rang
         case range_addr_prev_tag: 
         case range_addr_search_tag:
              return "invalid range.end address for scripts";
-        case range_addr_beg_tag: r->end = 1 + p->end.delta;
+        case range_addr_beg_tag:
+            try(size_t_from(&r->end, 1 + p->end.delta));
             break;
         case range_addr_none_tag: r->end = 1 + r->beg;
             break;
-        case range_addr_end_tag: r->end = 1 + script_max + p->end.delta;
+        case range_addr_end_tag:
+            r->end = 1 + script_max + cast__(size_t)p->end.delta;
             break;
-        case range_addr_num_tag: r->end = 1 + p->end.n + p->end.delta;
+        case range_addr_num_tag:
+            r->end = 1 + p->end.n + cast__(size_t)p->end.delta;
             break;
         default: return "error: invalid RangeParse end tag";
     }

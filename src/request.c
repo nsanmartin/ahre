@@ -291,7 +291,9 @@ _url_fill_postfields_(Request r[_1_], CurlPtr curl, const char* fields[_1_], siz
     char* escaped = NULL;
     for ( ; kit != arlfn(Str,end)(ks) && vit != arlfn(Str,end)(vs) ; ++kit, ++vit) {
 
-        escaped = curl_easy_escape(curl, items__(vit), len__(vit));
+        int itlen;
+        try(int_from(&itlen,len__(vit)));
+        escaped = curl_easy_escape(curl, items__(vit), itlen);
         if (!escaped) return "error: curl_escape failure";
         tryjmp( e, Failure_Free_Escaped,
             str_append(request_fields(r), svl("&")));

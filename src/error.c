@@ -23,6 +23,7 @@ along with ahre; see the file LICENSE or see
 
 #include "error.h"
 #include "utils.h"
+#include "generic.h"
 
 /* size_t MAX_MSG_LEN = 512; */
 #define TRUNC_ERR "TRERR:"
@@ -30,21 +31,23 @@ along with ahre; see the file LICENSE or see
 /* _Thread_local */ size_t ERR_MSG_LEN = 0;
 /* _Thread_local */ char MSGBUF[MAX_MSG_LEN+1] = {0};
 
-
+#define err_err_lit(LitStr) \
+    ( "error: while processing error: " LitStr )
 
 Err err_fmt_buf(char* buf, size_t len, Err fmt, ...) {
-    if (len > MAX_MSG_LEN) return "error: error message buffer greater than MAX_MSG_LEN";
+    if (!len) return err_err_lit("err_fmr_buf expects a non empty buffer");
+    if (len > MAX_MSG_LEN) return err_err_lit("error message buffer greater than MAX_MSG_LEN");
     va_list ap;
     va_start(ap, fmt);
     const char* beg = fmt;
     const char* end;
     for (;(end = strchr(beg, '%')); ++beg) {
-        if (beg > end) return "error: strchr error.";
+        if (beg > end) return err_err_lit("strchr error");
         else if (beg <= end) { beg = end + 1; }
 
         if(*beg == 's') {
             if (va_arg(ap, const char *) == buf)
-                return "error: err_fmt can't receive as parameter an err_fmt return value";
+                return err_err_lit("err_fmt can't receive as parameter an err_fmt return value");
         } else  va_arg(ap, int);
     }
     va_end(ap);
@@ -53,10 +56,10 @@ Err err_fmt_buf(char* buf, size_t len, Err fmt, ...) {
     va_start(ap, fmt);
     int bytes = vsnprintf(err_msg_buf, len, fmt, ap);
     va_end(ap);
-    if (bytes < 0) return "error: while processing another error mesage, a failure was produced";
+    if (bytes < 0) return err_err_lit("vsnprintf failure");
     if (cast__(size_t)bytes >= len) {
         // message was truncated
-        bytes = len - 1;
+        if(int_from(&bytes, len - 1)) return err_err_lit("size_t to int conversion failure");
         memcpy(err_msg_buf, TRUNC_ERR, sizeof(TRUNC_ERR)-1);
         err_msg_buf[bytes] = '\0';
     }

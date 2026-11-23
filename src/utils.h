@@ -35,21 +35,30 @@ along with ahre; see the file LICENSE or see
 #define INT_TO_STR_BUFSZ    64
 
 #define isnull(StructWithPtr) (((StructWithPtr).ptr) == NULL)
-Err         parse_ll_err(const char* tk, intmax_t llp[_1_], const char* endptr[_1_]);
+Err         parse_intmax_err(const char* tk, intmax_t cimax[_1_], const char* endptr[_1_]);
 Err         parse_size_t_err(const char* tk, size_t out[_1_], const char* endptr[_1_], int base);
 Err         parse_size_t_or_throw(const char** strptr, size_t* num, int base) ;
 Err         uint_to_base36_str(char* buf, size_t buf_sz, uintmax_t n, size_t len[_1_]);
 Err         int_to_hex_str(intmax_t i, char* buf, size_t size , size_t len[_1_]);
 const char* parse_l(const char* tk, long lptr[_1_]);
-const char* parse_ull(const char* tk, uintmax_t* ullp);
+const char* parse_uintmax(const char* tk, uintmax_t* ullp);
 
 static inline bool   file_exists(const char* filename) { return !access(filename, F_OK); }
 static inline size_t size_t_min(size_t x, size_t y) { return x <= y ? x : y; }
 static inline size_t size_t_max(size_t x, size_t y) { return x >= y ? x : y; }
 
 Err char_from_int(char c[1], int i);
-Err size_t_from_long(size_t sz[1], long l);
-Err err_int_overflow(void);
+Err err_invalid_conversion(void);
+Err err_overflow(void);
+Err int_from_intmax(int i[1], intmax_t imax);
+Err int_from_size_t(int i[1], size_t sz);
+Err size_t_from_intmax(size_t sz[1], intmax_t imax);
+
+Err size_t_add_intmax(size_t sz[1], intmax_t imax);
+Err uint_from_uintmax(unsigned ui[1], uintmax_t uimax);
+
+Err size_t_add_long_long(size_t sz[1], long long int lli);
+// Err size_t_add_long(size_t sz[1], long int li);
 
 #define cast__(T) (T)
 #define typeof_max__(X) _Generic((X),\
@@ -57,6 +66,9 @@ Err err_int_overflow(void);
     size_t  : SIZE_MAX,\
     unsigned: UINT_MAX\
 )
+
+
+
 
 #define _less_than_(AType, A, BType, B) \
     (  (typeof_max__(A) >= typeof_max__(B) && (A < (AType)B)) \
@@ -78,19 +90,7 @@ static inline bool _size_t_lt_int_(size_t s, int i) {
 #define abs_int__(I) (1+(int)(1+I))
 
 
-static inline Err _set_size_t_from_int_(size_t s[_1_], int i) {
-    if (i < 0) return "error: size_t underflow (cannot be nagative)";
-    if (lt__(SIZE_MAX, i)) return "error: size_ overflow";
-    *s = cast__(size_t)i;
-    return Ok;
-}
 
-#define set__(A,B) \
-    _Generic((A),\
-            size_t*:_Generic((B),\
-                int: _set_size_t_from_int_ \
-                )\
-            )(A,B)
 
 
 #define skip__(X)

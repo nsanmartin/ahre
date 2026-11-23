@@ -39,9 +39,10 @@ int test_0(void) {
     utest_assert(strcmp(e2, EXPECTED_2) == 0, fail);
 
     const char* f3 = "will it be formatted? %s";
+    Err err_fmt_0 = err_fmt(f3, e2);
     utest_assert(strcmp(
-        err_fmt(f3, e2),
-        "error: err_fmt can't receive as parameter an err_fmt return value"
+        err_fmt_0,
+        "error: while processing error: err_fmt can't receive as parameter an err_fmt return value"
     ) == 0, fail); 
 
 

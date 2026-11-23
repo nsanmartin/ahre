@@ -50,7 +50,7 @@ size_t curl_header_callback(char *buffer, size_t size, size_t nitems, void *html
             char* ws = mem_is_whitespace(buffer, len);
             size_t chslen = ws ? (size_t)(ws - buffer) : len;
             str_reset(htmldoc_http_charset(hd));
-            str_append_z(htmldoc_http_charset(hd), sv(buffer, chslen));
+            str_append(htmldoc_http_charset(hd), sv(buffer, chslen));
             buffer += chslen;
             len -= chslen;
             mem_skip_space_inplace((const char**)&buffer, &len);
@@ -93,7 +93,7 @@ Err curlinfo_sz_download_incr(
     } else {
         if (nbytes < 0)
             try(msg__(cmd_out, svl("CURLINFO_SIZE_DOWNLOAD_T is negative")));
-        else *nptr += nbytes;
+        else *nptr += cast__(size_t)nbytes;
     }
     return Ok;
 }
@@ -152,8 +152,9 @@ Err for_htmldoc_size_download_append(
     CURL*          curl,
     uintmax_t      out[_1_]
 ) {
+    (void)curl;//TODO:check to remove this parameter.
     for (CurlPtr* cup = arlfn(CurlPtr,begin)(easies) ; cup != arlfn(CurlPtr,end)(easies) ; ++cup) {
-        try(curlinfo_sz_download_incr(cmd_out, curl, out));
+        try(curlinfo_sz_download_incr(cmd_out, *cup, out));
     }
     return Ok;
 }

@@ -78,7 +78,7 @@ tablist_enumerated_get_node(
     const TabNode* end = arlfn(TabNode, end)(&f->tabs);
     
     for (; it != end; ++it) {
-        *tablist_ix = it - beg;
+        try(size_t_from(tablist_ix, it - beg));
         try(tab_node_enumerated_get_node(it, ix, out));
         if (!*ix && *out) break;
     }
@@ -158,7 +158,8 @@ tablist_info_titles_range(CmdParams p[_1_]) {
 
         const TabNodePtr* nodes_offset = arlfn(TabNodePtr,begin)(nodes);
         foreach__(TabNodePtr,nodes,n) {
-            const size_t ix = prev_offset + n - nodes_offset;
+            size_t ix;
+            try(size_t_from(&ix, prev_offset + n - nodes_offset));
             if (ix < r.beg) continue;
             if (r.end <= ix) goto Clean;
             if (*n == current_node) tryjmp(err,Clean, screen__(out, "[*] "));
@@ -198,10 +199,12 @@ Err tablist_info_tree(TabList f[_1_], CmdOut* out) {
         const TabNode* end = arlfn(TabNode, end)(&f->tabs);
         
         for (; it != end; ++it) {
-            size_t ix = it-beg;
+            size_t ix;
+            tryjmp(err,Clean, size_t_from(&ix, it-beg));
             if ((err=session_tab_node_print(it, ix, stack, current_node, out))) break;
         }
     }
+Clean:
     arlfn(size_t, clean)(stack);
     ok_then(err, msg__(out, svl("\n")));
     return Ok;
@@ -231,7 +234,8 @@ tablist_dump_range(CmdParams p[_1_]) {
 
         const TabNodePtr* nodes_offset = arlfn(TabNodePtr,begin)(nodes);
         foreach__(TabNodePtr,nodes,n) {
-            const size_t ix = prev_offset + n - nodes_offset;
+            size_t ix;
+            tryjmp(err,Clean, size_t_from(&ix, prev_offset + n - nodes_offset));
             if (ix < r.beg) continue;
             if (r.end <= ix) goto Clean;
 
@@ -276,19 +280,20 @@ tablist_range_from_parsed_range(TabList tl[_1_], RangeParse p[_1_], Range r[_1_]
     switch (p->beg.tag) {
         case range_addr_curr_tag:
             try(tablist_current_node_ix(tl, &r->beg));
-            r->beg += p->beg.delta;
+            r->beg += cast__(size_t)p->beg.delta;
             break;
         case range_addr_none_tag:
         case range_addr_prev_tag: 
         case range_addr_search_tag:
             return "invalid range.beg address for tablist";
         case range_addr_beg_tag:
-             /* try(set__(&r->beg, p->beg.delta)); */
-             try( _set_size_t_from_int_(&r->beg, p->beg.delta));
+             try( size_t_from(&r->beg, p->beg.delta));
             break;
-        case range_addr_end_tag: r->beg = range_max + p->beg.delta;
+        case range_addr_end_tag:
+            r->beg = range_max + cast__(size_t)p->beg.delta;
             break;
-        case range_addr_num_tag: r->beg = p->beg.n + p->beg.delta;
+        case range_addr_num_tag:
+            r->beg = p->beg.n + cast__(size_t)p->beg.delta;
             break;
         default: return "error: invalid RangeParse beg tag";
     }
@@ -298,14 +303,17 @@ tablist_range_from_parsed_range(TabList tl[_1_], RangeParse p[_1_], Range r[_1_]
             break;
         case range_addr_prev_tag: 
         case range_addr_search_tag:
-             return "invalid range.end address for tablist";
-        case range_addr_beg_tag: r->end = 1 + p->end.delta;
+            return "invalid range.end address for tablist";
+        case range_addr_beg_tag:
+            try(size_t_from(&r->end, 1 + p->end.delta));
             break;
         case range_addr_none_tag: r->end = 1 + r->beg;
             break;
-        case range_addr_end_tag: r->end = 1 + range_max + p->end.delta;
+        case range_addr_end_tag:
+            r->end = 1 + range_max + cast__(size_t)p->end.delta;
             break;
-        case range_addr_num_tag: r->end = 1 + p->end.n + p->end.delta;
+        case range_addr_num_tag:
+            r->end = 1 + p->end.n + cast__(size_t)p->end.delta;;
             break;
         default: return "error: invalid RangeParse end tag";
     }

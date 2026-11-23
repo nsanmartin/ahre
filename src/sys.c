@@ -281,8 +281,8 @@ mkdir_p(StrView dirname) {
     const char* end = (char*)beg;
 
     do {
-        end        = memchr(beg, '/', dirname.items + dirname.len - beg);
-        size_t len = end ? (size_t)(end - beg) + 1 : dirname.len - (beg - dirname.items);
+        end        = memchr(beg, '/', cast__(size_t)(dirname.items + dirname.len - beg));
+        size_t len = end ? (size_t)(end - beg) + 1 : dirname.len - cast__(size_t)(beg - dirname.items);
 
         if (len && (len != 1 || *beg != '/')) {
             tryjmp(err,Clean, str_append(&buf, sv(beg, len)));
