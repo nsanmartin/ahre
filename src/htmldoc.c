@@ -2525,7 +2525,7 @@ htmldoc_script_at(HtmlDoc d[_1_], size_t ix, Str* sptr[_1_]) {
     if (*sptr) return Ok;
     *sptr = arlfn(Str,at)(htmldoc_body_scripts(d), ix - len__(htmldoc_head_scripts(d)));
     if (*sptr) return Ok;
-    return err_fmt("not script at %d", ix);
+    return err_fmt("not script at %zu", ix);
 }
 
 

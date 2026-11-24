@@ -65,7 +65,7 @@ bool simulate_error(void);
         size_t: value)
 
 
-Err err_fmt_buf(char* buf, size_t len, Err fmt, ...);
+Err err_fmt_buf(char* buf, size_t len, Err fmt, ...) __attribute__((format(printf,3,4)));
 /*
  * Tis is ho you define custom error:
  * decclare buffer and len in header as extern, and define a macro for it

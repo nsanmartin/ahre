@@ -191,7 +191,7 @@ clear_scripts_that_failed_to_download(
     const size_t n = len__(failed);
     if (!n) return Ok;
 
-    msg__(cmd_out, err_fmt("warn: %d script%s could not be downloaded\n", n, (n>1?"s":"")));
+    msg__(cmd_out, err_fmt("warn: %zu script%s could not be downloaded\n", n, (n>1?"s":"")));
     ArlOf(size_t)* indexes = &(ArlOf(size_t)){0};
     Err e = get_failed_indexes(easies, failed, indexes);
     if (!e) {
@@ -257,9 +257,9 @@ htmldoc_fetch_scripts(HtmlDoc htmldoc[_1_], UrlClient url_client[_1_], CurlPtr e
     tryjmp(e,Clean, w_curl_multi_perform_poll(multi, failed));
     tryjmp(e,CleanMulti, clear_scripts_that_failed_to_download(failed, easies, htmldoc, cmd_out));
     if (!e) {
-        try(msg_ln__(cmd_out, err_fmt("%d scripts downloaded.", len__(easies)-len__(failed))));
+        try(msg_ln__(cmd_out, err_fmt("%zu scripts downloaded.", len__(easies)-len__(failed))));
         if (len__(failed))
-            try(msg_ln__(cmd_out, err_fmt(" %d failed to download.", len__(easies)-len__(failed), len__(failed))));
+            try(msg_ln__(cmd_out, err_fmt(" %zu failed to download.", len__(failed))));
     }
     tryjmp(e,CleanMulti, for_htmldoc_size_download_append(easies, cmd_out, easy, htmldoc_curlinfo_sz_download(htmldoc)));
 

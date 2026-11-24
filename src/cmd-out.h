@@ -121,6 +121,7 @@ bool cmd_out_will_touch_screen(CmdOut o[_1_]);
 #define cmd_out_std_append_ui_as_base10(M,U) str_append_ui_as_base10(cmd_out_std(M), U)
 #define cmd_out_std_append_ui_as_base36(M,U) str_append_ui_as_base36(cmd_out_std(M), U)
 
-Err msg_fmt(CmdOut cout[_1_], const char* fmt, ...);
+Err msg_fmt(CmdOut cout[_1_], const char* fmt, ...)
+__attribute__((format(printf,2,3)));
 Err cmd_out_sink_to_file_flush(CmdOutSink sink[_1_], Str s[_1_]);
 #endif
