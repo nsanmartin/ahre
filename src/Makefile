@@ -2,7 +2,7 @@ REPO_DIR = ..
 
 # -fcf-protection=full -- not suported in rpi
 
-CFLAGS ?= -O2 \
+AHRE_CFLAGS ?= -O2 \
 	-D_FORTIFY_SOURCE=3 \
 	-Wall \
 	-Wcast-align \
@@ -32,7 +32,7 @@ CFLAGS ?= -O2 \
 	-pedantic  
 
 
-AHRE_CFLAGS = $(CFLAGS)
+AHRE_CFLAGS += $(CFLAGS)
 
 AHRE_CFLAGS += $(shell pkg-config --cflags libcurl)
 AHRE_CFLAGS += $(shell pkg-config --cflags lexbor)
@@ -101,10 +101,6 @@ $(AHRE_OBJDIR)/%.o: $(AHRE_SRCDIR)/%.c $(AHRE_HEADERS) | $(AHRE_BUILD)
 	$(CC) $(AHRE_CFLAGS) $(AHRE_INCLUDE) \
 		-c -o $@ \
 		$< 
-
-# we dont add it as dependncy anymore
-$(AHRE_BUILD)/isocline.o:
-	$(CC) $(AHRE_CFLAGS) -c -I$(REPO_DIR)/isocline/include -o $@ $(REPO_DIR)/isocline/src/isocline.c
 
 
 $(AHRE_BUILD):

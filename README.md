@@ -7,10 +7,7 @@
 __/__/__/___________/__/__/__/
 ```
 
-A text based web browser for the terminal.
-
-## Source Repository
-[ahre codeberg repository](https://codeberg.org/nsm/ahre)
+A text browser for reading the internet from the terminal.
 
 ## Website
 [ahre web page](https://www.nongnu.org/ahre/)
@@ -20,6 +17,9 @@ A text based web browser for the terminal.
 
 ## IRC channel
 [#ahre IRC channel](https://web.libera.chat/#ahre)
+
+## Source Repository
+[ahre codeberg repository](https://codeberg.org/nsm/ahre)
 
 
 ## Other text browsers:
@@ -68,7 +68,6 @@ if `liblexbor.so.2 not found` when running `ahre`.
 pkg install libandroid-wordexp
 pkg install libiconv
 export LDFLAGS="-landroid-wordexp -liconv"
-export CFLAGS=-fsanitize=address
 make AHRE_QUICKJS_DISABLED=1
 ```
 
@@ -88,7 +87,6 @@ Debian sid includes lexbor:
 
 ```bash
 sudo apt install liblexbor-dev
-```
 ```
 
 ### Clone Repo
@@ -114,7 +112,7 @@ To build with tcc you need to disable regex passing the `AHRE_REGEX_DISABLED` fl
 
 `CC=tcc CFLAGS=-DAHRE_REGEX_DISABLED make`
 
-In raspberry pi, tcc build fails so qjs should be disabled there:
+In raspberry pi, tcc build with quickjs enabled fails so qjs should be disabled there:
 
 `CC=tcc CFLAGS="-DAHRE_REGEX_DISABLED -DAHRE_QUICKJS_DISABLED" make`
 
