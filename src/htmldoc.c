@@ -822,7 +822,7 @@ draw_tag_span(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
 
 static Err
 draw_tag_separating_with_space(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
-    if (!isnull(dom_node_prev(node)) && draw_text_buf_last_isgraph(text))
+    if (draw_text_buf_last_isgraph(text))
         try( draw_text_buf_append_lit__(text, " "));
     try( draw_iter_childs(node, ctx, text));
     return Ok;
