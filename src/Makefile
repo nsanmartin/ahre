@@ -1,3 +1,15 @@
+# Copyright (C) 2026 Nicolas San Martin
+#
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+.PHONY: install uninstall
+
+prefix ?= /usr/local
+
+
 REPO_DIR = ..
 
 # -fcf-protection=full -- not suported in rpi
@@ -51,7 +63,6 @@ AHRE_SRCS         = $(wildcard $(AHRE_SRCDIR)/*.c)
 AHRE_OBJ          = $(AHRE_SRCS:$(AHRE_SRCDIR)/%.c=$(AHRE_OBJDIR)/%.o)
 AHRE_PREPROCESSED = $(AHRE_SRCS:$(AHRE_SRCDIR)/%.c=$(AHRE_OBJDIR)/__pre__%.c)
 
-all: $(AHRE_BUILD)/ahre
 
 AHRE_INCLUDE = -I. -I$(REPO_DIR)/hotl/include
 AHRE_DEPS    = $(AHRE_OBJ)
@@ -105,6 +116,14 @@ $(AHRE_OBJDIR)/%.o: $(AHRE_SRCDIR)/%.c $(AHRE_HEADERS) | $(AHRE_BUILD)
 
 $(AHRE_BUILD):
 	mkdir -p $@
+
+install: $(AHRE_BUILD)/ahre
+	install -D $< $(DESTDIR)$(prefix)/bin/ahre
+
+
+uninstall:
+	-rm -f $(DESTDIR)$(prefix)/bin/ahre
+
 
 $(AHRE_OBJDIR)/__pre__%.c: $(AHRE_SRCDIR)/%.c
 	$(CC) $(AHRE_INCLUDE) -E -o $@ $<

@@ -5,7 +5,21 @@
 # notice and this notice are preserved.  This file is offered as-is,
 # without any warranty.
 
-tags_ahre: tags ahre
+
+all:
+	$(MAKE) -C src ../build/ahre
+
+
+install:
+	$(MAKE) -C src install
+
+
+uninstall:
+	$(MAKE) -C src uninstall
+
+
+ta: tags ahre
+
 
 ahre:
 	$(MAKE) -C src ../build/ahre
@@ -22,12 +36,18 @@ debug:
 tags: $(wildcard $(AHRE_SRCDIR)/*.c) clean-tags
 	ctags -R \
 		--exclude=.git \
+		--exclude=build \
+		--exclude=doc \
+		--exclude=err \
+		--exclude=file: \
 		--exclude=hotl/scripts \
 		--exclude=html \
+		--exclude=http: \
+		--exclude=https: \
 		--exclude=js \
-		--exclude=tmp \
-		--exclude=build \
 		--exclude=quickjs \
+		--exclude=test-samples \
+		--exclude=tmp \
 		.
 
 tags-deps:$(wildcard $(AHRE_SRCDIR)/*.c) clean-tags
@@ -58,3 +78,4 @@ clean-cscope:
 clean: clean-cscope clean-tags
 	find build -type f -delete
 
+distclean: clean
