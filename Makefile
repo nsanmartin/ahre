@@ -79,3 +79,7 @@ clean: clean-cscope clean-tags
 	find build -type f -delete
 
 distclean: clean
+
+
+devclean:
+	rm -fr build err file: html https: quickjs tmp s.vim tags
