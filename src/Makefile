@@ -14,7 +14,7 @@ REPO_DIR = ..
 
 # -fcf-protection=full -- not suported in rpi
 
-AHRE_CFLAGS ?= -O2 \
+AHRE_CFLAGS ?= -O2  \
 	-D_FORTIFY_SOURCE=3 \
 	-Wall \
 	-Wcast-align \

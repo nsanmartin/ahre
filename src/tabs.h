@@ -111,7 +111,7 @@ Err tablist_back(TabList tl[_1_]) {
     return Ok;
 }
 
-Err tablist_move_to_node(TabList tl[_1_], const char* line);
+// Err tablist_move_to_node(TabList tl[_1_], const char* line);
 
 
 static inline

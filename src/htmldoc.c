@@ -2349,15 +2349,9 @@ htmldoc_eval_js_scripts_or_continue(HtmlDoc d[_1_], Session* s, CmdOut* out) {
 }
 
 
-Err
-htmldoc_scripts_range_from_parsed_range( HtmlDoc h[_1_], RangeParse p[_1_], Range r[_1_]) {
-    *r = (Range){0};
-    size_t head_script_count = len__(htmldoc_head_scripts(h));
-    size_t body_script_count = len__(htmldoc_body_scripts(h));
-    if (head_script_count + body_script_count != len__(htmldoc_scripts(h)))
-        return "scripts not fetched";
-    if (!head_script_count && !body_script_count) return "html document has no scripts";
-    size_t script_max = head_script_count + body_script_count - 1;
+static Err
+htmldoc_scripts_range_from_parsed_range_impl(size_t script_max, RangeParse p[_1_], Range out[_1_]) {
+    *out = (Range){0};
     switch (p->beg.tag) {
         case range_addr_curr_tag:
         case range_addr_none_tag:
@@ -2365,13 +2359,13 @@ htmldoc_scripts_range_from_parsed_range( HtmlDoc h[_1_], RangeParse p[_1_], Rang
         case range_addr_search_tag:
              return "invalid range.beg address for scripts";
         case range_addr_beg_tag:
-             try(size_t_from(&r->beg, p->beg.delta));
+             try(size_t_from(&out->beg, p->beg.delta));
             break;
         case range_addr_end_tag:
-            r->beg = script_max + cast__(size_t)p->beg.delta;
+            try( size_t_add_int(script_max, p->beg.delta, &out->beg, "warn: range underflow/overflow"));
             break;
         case range_addr_num_tag:
-            r->beg = p->beg.n + cast__(size_t)p->beg.delta;
+            try( size_t_add_int(p->beg.n, p->beg.delta, &out->beg, "warn: range underflow/overflow"));
             break;
         default: return "error: invalid RangeParse beg tag";
     }
@@ -2381,19 +2375,36 @@ htmldoc_scripts_range_from_parsed_range( HtmlDoc h[_1_], RangeParse p[_1_], Rang
         case range_addr_search_tag:
              return "invalid range.end address for scripts";
         case range_addr_beg_tag:
-            try(size_t_from(&r->end, 1 + p->end.delta));
+            try(size_t_from(&out->end, p->end.delta));
+            ++out->end;
             break;
-        case range_addr_none_tag: r->end = 1 + r->beg;
+        case range_addr_none_tag: out->end = 1 + out->beg;
             break;
         case range_addr_end_tag:
-            r->end = 1 + script_max + cast__(size_t)p->end.delta;
+            try( size_t_add_int(script_max, p->end.delta, &out->end, "warn: range underflow/overflow"));
+            if (out->end == SIZE_MAX) return  "warn: range underflow/overflow";
+            ++out->end;
             break;
         case range_addr_num_tag:
-            r->end = 1 + p->end.n + cast__(size_t)p->end.delta;
+            try( size_t_add_int(p->end.n, p->end.delta, &out->end, "warn: range underflow/overflow"));
+            if (out->end == SIZE_MAX) return  "warn: range underflow/overflow";
+            ++out->end;
             break;
         default: return "error: invalid RangeParse end tag";
     }
     return Ok;
+}
+
+Err
+htmldoc_scripts_range_from_parsed_range( HtmlDoc h[_1_], RangeParse p[_1_], Range r[_1_]) {
+    *r = (Range){0};
+    size_t head_script_count = len__(htmldoc_head_scripts(h));
+    size_t body_script_count = len__(htmldoc_body_scripts(h));
+    if (head_script_count + body_script_count != len__(htmldoc_scripts(h)))
+        return "scripts not fetched";
+    if (!head_script_count && !body_script_count) return "html document has no scripts";
+    size_t script_max = head_script_count + body_script_count - 1;
+    return htmldoc_scripts_range_from_parsed_range_impl(script_max, p, r);
 }
 
 

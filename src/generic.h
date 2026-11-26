@@ -72,7 +72,8 @@ along with ahre; see the file LICENSE or see
 #define size_t_from(To, From) _Generic((From),\
     intmax_t:  size_t_from_intmax,\
     long long: size_t_from_intmax,\
-    int:       size_t_from_intmax\
+    int:       size_t_from_intmax,\
+    uintmax_t: size_t_from_uintmax\
 )(To,From)
 
 
@@ -86,11 +87,8 @@ along with ahre; see the file LICENSE or see
     uintmax_t: uint_from_uintmax \
 )(To,From)
 
-
-#define size_t_add(To, From) _Generic((From),\
-    long long int: size_t_add_intmax,\
-    long int:      size_t_add_intmax,\
-    int:           size_t_add_intmax\
-)(To, From)
+#define uchar_from(To, From) _Generic((From),\
+    uintmax_t: uchar_from_uintmax \
+)(To,From)
 
 #endif

@@ -2324,7 +2324,7 @@ jse_eval(JsEngine js[_1_], Session* s,  StrView script, CmdOut* out)
     
     struct timespec start;
     if ((clock_gettime(CLOCK_MONOTONIC, &start) == -1))
-        return err_fmt("could not get time: %", strerror(errno));
+        return err_fmt("could not get time: %s", strerror(errno));
 
     //TODO0: add Ctrl-C interrption
     JS_SetInterruptHandler(js->rt, qjs_interrupt_handler, &start);

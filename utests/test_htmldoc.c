@@ -133,6 +133,117 @@ test_htmldoc_append_cache_path_query_kept(void) {
         svl("https:/example.com/search?q=1.html"));
 }
 
+static int
+test_htmldoc_scripts_range_from_parsed_range_impl_invalid_tags(void) {
+    RangeParse p   = (RangeParse){0};
+    Range      out = (Range){0};
+
+    p.beg.tag = range_addr_curr_tag;
+    p.end.tag = range_addr_none_tag;
+    utest_assert(htmldoc_scripts_range_from_parsed_range_impl(3, &p, &out) != Ok, fail);
+
+    p.beg.tag = range_addr_prev_tag;
+    utest_assert(htmldoc_scripts_range_from_parsed_range_impl(3, &p, &out) != Ok, fail);
+
+    p.beg.tag = range_addr_search_tag;
+    utest_assert(htmldoc_scripts_range_from_parsed_range_impl(3, &p, &out) != Ok, fail);
+
+    p.beg.tag = range_addr_beg_tag;
+    p.end.tag = range_addr_curr_tag;
+    utest_assert(htmldoc_scripts_range_from_parsed_range_impl(3, &p, &out) != Ok, fail);
+
+    p.end.tag = range_addr_prev_tag;
+    utest_assert(htmldoc_scripts_range_from_parsed_range_impl(3, &p, &out) != Ok, fail);
+
+    p.end.tag = range_addr_search_tag;
+    utest_assert(htmldoc_scripts_range_from_parsed_range_impl(3, &p, &out) != Ok, fail);
+
+    return 0;
+fail:
+    return 1;
+}
+
+
+static int
+test_htmldoc_scripts_range_from_parsed_range_impl_valid_and_deltas(void) {
+    RangeParse p   = (RangeParse){0};
+    Range      out = (Range){0};
+    Err        err = Ok;
+
+    p.beg.tag   = range_addr_beg_tag;
+    p.beg.delta = 0;
+    p.end.tag   = range_addr_none_tag;
+    err = htmldoc_scripts_range_from_parsed_range_impl(4, &p, &out);
+    utest_assert(err == Ok, fail);
+    utest_assert(out.beg == 0 && out.end == 1, fail);
+
+    p.beg.tag   = range_addr_num_tag;
+    p.beg.n     = 1;
+    p.beg.delta = 1;
+    p.end.tag   = range_addr_end_tag;
+    p.end.delta = -1;
+    err = htmldoc_scripts_range_from_parsed_range_impl(4, &p, &out);
+    utest_assert(err == Ok, fail);
+    utest_assert(out.beg == 2 && out.end == 4, fail);
+
+    return 0;
+fail:
+    return 1;
+}
+
+
+static int
+test_htmldoc_scripts_range_from_parsed_range_impl_bounds_and_overflow(void) {
+    RangeParse p   = (RangeParse){0};
+    Range      out = (Range){0};
+    Err        err = Ok;
+
+    /* Negative addrs raise*/
+    p.beg.tag   = range_addr_beg_tag;
+    p.beg.delta = -1;
+    p.end.tag   = range_addr_none_tag;
+    err = htmldoc_scripts_range_from_parsed_range_impl(4, &p, &out);
+    utest_assert(err != Ok, fail);
+
+    p.beg.tag   = range_addr_beg_tag;
+    p.beg.delta = 0;
+    p.end.tag   = range_addr_beg_tag;
+    p.end.delta = -1;
+    err = htmldoc_scripts_range_from_parsed_range_impl(4, &p, &out);
+    utest_assert(err != Ok, fail);
+
+    /* Underflow on end_tag / num_tag with negative delta */
+    p.beg.tag   = range_addr_end_tag;
+    p.beg.delta = -10;
+    p.end.tag   = range_addr_none_tag;
+    err = htmldoc_scripts_range_from_parsed_range_impl(2, &p, &out);
+    utest_assert(err != Ok, fail);
+
+    p.beg.tag   = range_addr_num_tag;
+    p.beg.n     = 0;
+    p.beg.delta = -1;
+    p.end.tag   = range_addr_none_tag;
+    err = htmldoc_scripts_range_from_parsed_range_impl(2, &p, &out);
+    utest_assert(err != Ok, fail);
+
+    /* Overflow on script_max + 1 or p->end.n + 1 */
+    p.beg.tag   = range_addr_beg_tag;
+    p.beg.delta = 0;
+    p.end.tag   = range_addr_end_tag;
+    p.end.delta = 0;
+    err = htmldoc_scripts_range_from_parsed_range_impl(SIZE_MAX, &p, &out);
+    utest_assert(err != Ok, fail);
+
+    p.end.tag   = range_addr_num_tag;
+    p.end.n     = SIZE_MAX;
+    p.end.delta = 0;
+    err = htmldoc_scripts_range_from_parsed_range_impl(4, &p, &out);
+    utest_assert(err != Ok, fail);
+
+    return 0;
+fail:
+    return 1;
+}
 
 int main(void) {
     print_running_test(__FILE__);
@@ -146,6 +257,9 @@ int main(void) {
         + test_htmldoc_append_cache_path_dotted_host()
         + test_htmldoc_append_cache_path_with_port()
         + test_htmldoc_append_cache_path_query_kept()
+        + test_htmldoc_scripts_range_from_parsed_range_impl_invalid_tags()
+        + test_htmldoc_scripts_range_from_parsed_range_impl_bounds_and_overflow()
+        + test_htmldoc_scripts_range_from_parsed_range_impl_valid_and_deltas()
         ;
     print_test_result(errors);
     return errors ? 1 : 0;

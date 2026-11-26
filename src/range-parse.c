@@ -47,21 +47,21 @@ _Static_assert(sizeof(size_t) <= sizeof(uintmax_t), "range parser requires this 
 
 static Err
 _parse_range_addr_delta_(const char* tk, RangeAddr out[_1_], const char* endptr[_1_]) {
-    tk = cstr_skip_space(tk);
+    *endptr    = tk;
+    out->delta = 0;
+
     if (*tk == '+' || *tk == '-') {
         //TODO: what if "+  7778"?
         intmax_t i;
-        try( parse_intmax_err(tk, &i, endptr));
-        if (i > INT_MAX) { return "error: relative rnge too large"; }
-        if (tk == *endptr) {
+        Err err = parse_intmax_or_throw(endptr, &i, 10);
+        if (err == err_no_num_parsed()) {
             out->delta = *tk == '-' ? -1 : 1;
             *endptr = tk + 1;
-        } else try(int_from(&out->delta, i));
+        } else if (err) { return err; }
+        else try(int_from(&out->delta, i));
 
         return Ok;
     }
-    out->delta = 0;
-    *endptr    = tk;
     return Ok;
 }
 
@@ -102,7 +102,7 @@ _parse_range_addr_(const char* tk, RangeAddr out[_1_], const char* endptr[_1_], 
     } else if ((base == 10 && isdigit(**endptr)) || (base == 36 && isalnum(**endptr))) {
         /* *endptr does not start neither with - nor + */
         *out = (RangeAddr) { .tag = range_addr_num_tag };
-        try( parse_size_t_err(*endptr, &out->n, endptr, base)); //no need to check tk != endptr
+        try( parse_size_t_or_throw(endptr, &out->n, base)); //no need to check tk != endptr
         *endptr = cstr_skip_space(*endptr);
         if (**endptr == '+' || **endptr == '-')
             return _parse_range_addr_delta_(*endptr, out, endptr);

@@ -89,23 +89,25 @@ tablist_enumerated_get_node(
 
 
 
-Err
-tablist_move_to_node(TabList tl[_1_], const char* line) {
-    line = cstr_skip_space(line);
-    if (!*line) fail_e("expecting non empty line");
-    size_t ix;
-    const char* endptr = NULL;
-    try( parse_size_t_err(line, &ix, &endptr, 36));
-    if (endptr && *endptr) return "invalid tab index";
+/* Err */
 
-    TabNode* search = NULL;
-    size_t tablist_ix;
-    try(tablist_enumerated_get_node(tl, &ix, &search, &tablist_ix));
-    try( tab_node_set_as_current(search));
-    *_tablist_current_tab_ix_(tl) = tablist_ix;
-    return Ok;
+/* tablist_move_to_node(TabList tl[_1_], const char* line) { */
+/*     line = cstr_skip_space(line); */
+/*     if (!*line) fail_e("expecting non empty line"); */
+/*     size_t ix; */
+/*     const char* endptr = line; */
+/*     /1* try( parse_size_t_err(line, &ix, &endptr, 36)); *1/ */
+/*     try( parse_size_t_or_throw(endptr, &ix, &endptr, 36)); */
+/*     if (endptr && *endptr) return "invalid tab index"; */
 
-}
+/*     TabNode* search = NULL; */
+/*     size_t tablist_ix; */
+/*     try(tablist_enumerated_get_node(tl, &ix, &search, &tablist_ix)); */
+/*     try( tab_node_set_as_current(search)); */
+/*     *_tablist_current_tab_ix_(tl) = tablist_ix; */
+/*     return Ok; */
+
+/* } */
 
 
 Err

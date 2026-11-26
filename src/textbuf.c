@@ -353,13 +353,13 @@ _textbuf_range_parse_to_range_(
     try( textbuf_get_current_line_number(tb, &current_linenum));
     switch (parse->beg.tag) {
         case range_addr_beg_tag:
-            try(size_t_from(&range_out->beg, 1 + parse->beg.delta));
+            try( size_t_add_int(range_out->beg + 1, parse->beg.delta, &range_out->beg, "warn: range underflow/overflow"));
             break;
         case range_addr_curr_tag:
-            range_out->beg = current_linenum + cast__(size_t)parse->beg.delta;
+            try( size_t_add_int(current_linenum + 1, parse->beg.delta, &range_out->beg,  "warn: range underflow/overflow"));
             break;
         case range_addr_end_tag:
-            range_out->beg = textbuf_line_count(tb) + cast__(size_t)parse->beg.delta;
+            try( size_t_add_int(textbuf_line_count(tb), parse->beg.delta, &range_out->beg, "warn: range underflow/overflow"));
             break;
         case range_addr_none_tag: /*?*/
              if (parse->end.tag == range_addr_none_tag) {
@@ -368,7 +368,7 @@ _textbuf_range_parse_to_range_(
              }
              return "unexpected none beg range";
         case range_addr_num_tag:
-             range_out->beg = parse->beg.n + cast__(size_t)parse->beg.delta;
+             try( size_t_add_int(parse->beg.n, parse->beg.delta, &range_out->beg,   "warn: range underflow/overflow"));
             break;
         case range_addr_search_tag:
             if (!parse->beg.s.len) {
@@ -387,15 +387,19 @@ _textbuf_range_parse_to_range_(
     }
     switch (parse->end.tag) {
         case range_addr_beg_tag:
-            try(size_t_from(&range_out->end, 1 + parse->beg.delta));
+            try(size_t_from(&range_out->end, parse->beg.delta));
+            ++range_out->end;
             break;
-        case range_addr_curr_tag: range_out->end = current_linenum + cast__(size_t)parse->end.delta;
+        case range_addr_curr_tag:
+            try( size_t_add_int(current_linenum, parse->end.delta, &range_out->end, "warn: range underflow/overflow"));
             break;
-        case range_addr_end_tag: range_out->end = textbuf_line_count(tb) + cast__(size_t)parse->end.delta;
+        case range_addr_end_tag:
+            try( size_t_add_int(textbuf_line_count(tb), parse->end.delta, &range_out->end, "warn: range underflow/overflow"));
             break;
         case range_addr_none_tag: range_out->end = range_out->beg;
             break;
-        case range_addr_num_tag: range_out->end = parse->end.n + cast__(size_t)parse->end.delta;
+        case range_addr_num_tag:
+            try( size_t_add_int(parse->end.n, parse->end.delta, &range_out->end, "warn: range underflow/overflow"));
             break;
         case range_addr_search_tag:
             try(textbuf_search_pattern(tb, parse->end.s, match_offset));

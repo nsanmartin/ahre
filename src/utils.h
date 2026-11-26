@@ -34,33 +34,40 @@ along with ahre; see the file LICENSE or see
 #define UINT_TO_STR_BUFSZ 64
 #define INT_TO_STR_BUFSZ    64
 
+Err err_invalid_conversion(void);
+Err err_overflow(void);
+Err err_no_num_parsed(void);
+
 #define isnull(StructWithPtr) (((StructWithPtr).ptr) == NULL)
-Err         parse_intmax_err(const char* tk, intmax_t cimax[_1_], const char* endptr[_1_]);
-Err         parse_size_t_err(const char* tk, size_t out[_1_], const char* endptr[_1_], int base);
+Err         parse_uintmax_or_throw(const char** strptr, uintmax_t* num, int base);
+Err         parse_uchar_or_throw(const char** strptr, unsigned char* num, int base);
 Err         parse_size_t_or_throw(const char** strptr, size_t* num, int base) ;
+Err         parse_intmax_or_throw(const char** strptr, intmax_t* num, int base);
+Err         parse_int_or_throw(const char** strptr, int* num, int base);
 Err         uint_to_base36_str(char* buf, size_t buf_sz, uintmax_t n, size_t len[_1_]);
 Err         int_to_hex_str(intmax_t i, char* buf, size_t size , size_t len[_1_]);
 const char* parse_l(const char* tk, long lptr[_1_]);
-const char* parse_uintmax(const char* tk, uintmax_t* ullp);
+const char* parse_uintmax(const char* tk, uintmax_t umax[_1_]);
+const char* parse_intmax(const char* tk, intmax_t imax[_1_]);
 
 static inline bool   file_exists(const char* filename) { return !access(filename, F_OK); }
 static inline size_t size_t_min(size_t x, size_t y) { return x <= y ? x : y; }
 static inline size_t size_t_max(size_t x, size_t y) { return x >= y ? x : y; }
 
 Err char_from_int(char c[1], int i);
-Err err_invalid_conversion(void);
-Err err_overflow(void);
 Err int_from_intmax(int i[1], intmax_t imax);
 Err int_from_size_t(int i[1], size_t sz);
 Err size_t_from_intmax(size_t sz[1], intmax_t imax);
-
-Err size_t_add_intmax(size_t sz[1], intmax_t imax);
+Err size_t_from_uintmax(size_t sz[1], uintmax_t umax);
+Err uchar_from_uintmax(unsigned char uc[1], uintmax_t uimax);
 Err uint_from_uintmax(unsigned ui[1], uintmax_t uimax);
 
-Err size_t_add_long_long(size_t sz[1], long long int lli);
-// Err size_t_add_long(size_t sz[1], long int li);
+
+Err size_t_add_int(size_t s, int i, size_t out[_1_], Err msg);
+
 
 #define cast__(T) (T)
+
 #define typeof_max__(X) _Generic((X),\
     int     : INT_MAX,\
     size_t  : SIZE_MAX,\
@@ -68,16 +75,22 @@ Err size_t_add_long_long(size_t sz[1], long long int lli);
 )
 
 
-
-
 #define _less_than_(AType, A, BType, B) \
     (  (typeof_max__(A) >= typeof_max__(B) && (A < (AType)B)) \
     || (typeof_max__(A) <  typeof_max__(B) && ((BType)A < (AType)B)) )
 
 
+#define _less_than_eq_(AType, A, BType, B) \
+    (  (typeof_max__(A) >= typeof_max__(B) && (A <= (AType)B)) \
+    || (typeof_max__(A) <  typeof_max__(B) && ((BType)A <= (AType)B)) )
+
 
 static inline bool _size_t_lt_int_(size_t s, int i) {
     return i > 0 && _less_than_(size_t, s, int, i);
+}
+
+static inline bool size_t_le_int(size_t s, int i) {
+    return i > 0 && _less_than_eq_(size_t, s, int, i);
 }
 
 #define lt__(A,B) \
@@ -86,6 +99,11 @@ static inline bool _size_t_lt_int_(size_t s, int i) {
                 int: _size_t_lt_int_ \
                 )\
             )(A,B)
+
+#define size_t_le(A,B) _Generic((B),\
+    int: size_t_le_int \
+)(A,B)
+
 
 #define abs_int__(I) (1+(int)(1+I))
 
@@ -128,22 +146,8 @@ static inline void const_cstr_free(const_cstr* p) { std_free((void*)*p); }
 typedef enum { http_get = 0, http_post = 1 } HttpMethod;
 
 
-static inline  Err unsigned_to_str(uintmax_t ui, char* buf, size_t size , size_t len[_1_]) {
-    int printlen = snprintf(buf, size, "%lu", ui);
-    if (printlen < 0) return "error: snprintf returned 0";
-    if (lt__(size, printlen)) return "error: number too large for string buffer";
-    *len = cast__(size_t)printlen;
-    return Ok;
-}
-
-
-static inline  Err int_to_str(intmax_t i, char* buf, size_t size , size_t len[_1_]) {
-    int printlen = snprintf(buf, size, "%ld", i);
-    if (printlen < 0) return "error: snprintf returned 0";
-    if (lt__(size, printlen)) return "error: number too large for string buffer";
-    *len = cast__(size_t)printlen;
-    return Ok;
-}
+Err unsigned_to_str(uintmax_t ui, char* buf, size_t size , size_t len[_1_]);
+Err int_to_str(intmax_t i, char* buf, size_t size , size_t len[_1_]);
 
 static inline 
 void str_reverse(char* s, size_t n) {

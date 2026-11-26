@@ -20,6 +20,7 @@ along with ahre; see the file LICENSE or see
 #include <inttypes.h>
 
 #include "utils.h"
+#include "generic.h"
 
 Err _err_invalid_conversion_ = "error: invalid conversion";
 Err err_invalid_conversion(void) { return _err_invalid_conversion_; }
@@ -27,10 +28,12 @@ Err err_invalid_conversion(void) { return _err_invalid_conversion_; }
 Err _err_overflow_ = "error: overflow";
 Err err_overflow(void) { return _err_overflow_; }
 
+Err _err_no_nun_parsed_ = "warn: no number was parsed";
+Err err_no_num_parsed(void) { return _err_no_nun_parsed_; }
 
 const char _base36digits[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
-
+/* Returnes buffer holds the number in base 36. Not null terminated. */
 Err uint_to_base36_str(char* buf, size_t buf_sz, uintmax_t n, size_t len[_1_]) {
     if (buf_sz == 0) return "error: not enough size to convert num to base36 str.";
     *len = 0;
@@ -47,76 +50,136 @@ Err uint_to_base36_str(char* buf, size_t buf_sz, uintmax_t n, size_t len[_1_]) {
     return Ok;
 }
 
-Err int_to_hex_str(intmax_t i, char* buf, size_t size , size_t len[_1_]) {
-    int printlen = snprintf(buf, size, "%lx", i);
+
+
+Err
+unsigned_to_str(uintmax_t ui, char* buf, size_t size , size_t len[_1_]) {
+    int printlen = snprintf(buf, size, "%lu", ui);
     if (printlen < 0) return "error: snprintf returned 0";
-    if (lt__(size, printlen)) return "error: number too large for string buffer";
-    *len = cast__(size_t)printlen;
+    if (size_t_le(size, printlen)) return "error: number too large for string buffer";
+    try(size_t_from(len, printlen));
     return Ok;
 }
 
-const char* parse_uintmax(const char* tk, uintmax_t* ullp) {
+
+Err
+int_to_str(intmax_t i, char* buf, size_t size , size_t len[_1_]) {
+    int printlen = snprintf(buf, size, "%ld", i);
+    if (printlen < 0) return "error: snprintf returned 0";
+    if (size_t_le(size, printlen)) return "error: number too large for string buffer";
+    try(size_t_from(len, printlen));
+    return Ok;
+}
+
+
+Err
+int_to_hex_str(intmax_t i, char* buf, size_t size , size_t len[_1_]) {
+    int printlen = snprintf(buf, size, "%lx", i);
+    if (printlen < 0) return "error: snprintf returned 0";
+    if (size_t_le(size, printlen)) return "error: number too large for string buffer";
+    try(size_t_from(len, printlen));
+    return Ok;
+}
+
+const char*
+parse_uintmax(const char* tk, uintmax_t umax[_1_]) {
     if (!tk || !*tk) { return NULL; }
+    tk = cstr_skip_space(tk);
+    if (*tk == '-') return NULL;
     char* endptr = 0x0;
-    *ullp = strtoull(tk, &endptr, 10);
-    if (ERANGE == errno && ULLONG_MAX == *ullp) { return NULL; }
+    errno = 0;
+    *umax = strtoumax(tk, &endptr, 10);
+    if (ERANGE == errno) { return NULL; }
     return endptr == tk ? NULL: endptr;
 }
 
 
-const char* parse_l(const char* tk, long lptr[_1_]) {
+const char*
+parse_intmax(const char* tk, intmax_t imax[_1_]) {
     if (!tk || !*tk) { return NULL; }
     char* endptr = 0x0;
-    *lptr = strtol(tk, &endptr, 10);
-    if (ERANGE == errno && (LONG_MAX == *lptr || LONG_MIN == *lptr)) { return NULL; }
+    errno = 0;
+    *imax = strtol(tk, &endptr, 10);
+    if (ERANGE == errno) { return NULL; }
     return endptr == tk ? NULL: endptr;
 }
 
+const char*
+parse_l(const char* tk, long lptr[_1_]) {
+    intmax_t imax;
+    const char* endptr = parse_intmax(tk, &imax);
+    if (!endptr) return NULL;
+    if (imax > LONG_MAX) return NULL;
+    *lptr = cast__(long)imax;
+    return endptr;
+}
 
-Err parse_size_t_or_throw(const char** strptr, size_t* num, int base) {
+
+Err
+parse_uintmax_or_throw(const char** strptr, uintmax_t* num, int base) {
     if (!strptr || !*strptr) return "error: unexpected NULL ptr";
     const char* str = cstr_skip_space(*strptr);
-    if (!*str) return "number not given";
-    if (!isalnum(*str)) return "number must consist in alnum chars";
+    if (!*str) return "warn: number not given";
     char* endptr = NULL;
-    *num = strtoull(str, &endptr, base);
+    errno = 0;
+    *num = strtoumax(str, &endptr, base);
     if (errno == ERANGE)
         return "warn: number out of range";
-    if (str== endptr)
-        return "warn: number could not be parsed";
-    if (*num > SIZE_MAX) 
-        return "warn: number out of range (exceeds size max)";
+    if (str == endptr)
+        return err_no_num_parsed();
     *strptr = endptr;
     return Ok;
 }
 
 
-Err parse_intmax_err(const char* tk, intmax_t imax[_1_], const char* endptr[_1_]) {
-    if (!tk) return "error parsing ll: NULL received";
-    if (!*tk) return "error parsing ll: \"\\0\" received";
-    errno = 0;
-    *imax = strtoimax(tk, (char**)endptr, 10);
-    if (ERANGE == errno && (INTMAX_MAX == *imax || INTMAX_MIN == *imax))
-       return err_fmt("error: %s", strerror(errno));
+Err
+parse_size_t_or_throw(const char** strptr, size_t* num, int base) {
+    uintmax_t umax;
+    try(parse_uintmax_or_throw(strptr, &umax, base));
+    try(size_t_from(num, umax));
     return Ok;
 }
 
 
-Err parse_size_t_err(const char* tk, size_t out[_1_], const char* endptr[_1_], int base) {
-    if (!tk) return "error parsing size_t: NULL received";
-    if (!*tk) return "error parsing size_t: \"\\0\" received";
-    errno = 0;
-    long long unsigned llu = strtoull(tk, (char**)endptr, base);
-    if (ERANGE == errno) return err_fmt("error: %s", strerror(errno));
-    if (llu > SIZE_MAX) return "error: size_t too small for num";
-    *out = (size_t)llu;
+Err
+parse_uchar_or_throw(const char** strptr, unsigned char* num, int base) {
+    uintmax_t umax;
+    try(parse_uintmax_or_throw(strptr, &umax, base));
+    try(uchar_from(num, umax));
     return Ok;
 }
 
 Err
+parse_intmax_or_throw(const char** strptr, intmax_t* num, int base) {
+    if (!strptr || !*strptr) return "error: unexpected NULL ptr";
+    const char* str = cstr_skip_space(*strptr);
+    if (!*str) return "warn: number not given";
+    char* endptr = NULL;
+    errno = 0;
+    *num = strtoimax(str, &endptr, base);
+    if (errno == ERANGE)
+        return "warn: number out of range";
+    if (str == endptr)
+        return err_no_num_parsed();
+    *strptr = endptr;
+    return Ok;
+}
+
+
+Err
+parse_int_or_throw(const char** strptr, int* num, int base) {
+    intmax_t imax;
+    try( parse_intmax_or_throw(strptr, &imax, base));
+    try( int_from(num, imax));
+    return Ok;
+
+}
+
+
+Err
 char_from_int(char c[1], int i) {
     if (i < CHAR_MIN || CHAR_MAX < i) return err_invalid_conversion();
-    *c = (char)i;
+    *c = cast__(char)i;
     return Ok;
 }
 
@@ -127,7 +190,15 @@ size_t_from_intmax(size_t sz[1], intmax_t imax)
 {
     if (imax < 0) return err_invalid_conversion();
     else if (imax > 0 && (uintmax_t)imax > SIZE_MAX) return err_invalid_conversion();
-    *sz = (size_t)imax;
+    *sz = cast__(size_t)imax;
+    return Ok;
+}
+
+Err
+size_t_from_uintmax(size_t sz[1], uintmax_t umax)
+{
+    if (umax > SIZE_MAX) return err_invalid_conversion();
+    *sz = cast__(size_t)umax;
     return Ok;
 }
 
@@ -136,7 +207,7 @@ Err
 int_from_intmax(int i[1], intmax_t imax)
 {
     if (imax < INT_MIN || INT_MAX < imax) return err_invalid_conversion();
-    *i = (int)imax;
+    *i = cast__(int)imax;
     return Ok;
 }
 
@@ -145,7 +216,7 @@ Err
 int_from_size_t(int i[1], size_t sz)
 {
     if (sz > INT_MAX) return err_invalid_conversion();
-    *i = (int)sz;
+    *i = cast__(int)sz;
     return Ok;
 }
 
@@ -154,8 +225,36 @@ Err
 uint_from_uintmax(unsigned ui[1], uintmax_t uimax)
 {
     if (uimax > UINT_MAX) return err_invalid_conversion();
-    *ui = (unsigned)uimax;
+    *ui = cast__(unsigned)uimax;
     return Ok;
 }
 
+
+Err
+uchar_from_uintmax(unsigned char uc[1], uintmax_t uimax)
+{
+    if (uimax > UCHAR_MAX) return err_invalid_conversion();
+    *uc = cast__(unsigned char)uimax;
+    return Ok;
+}
+
+
+Err
+size_t_add_int(size_t s, int i, size_t out[_1_], Err msg) {
+    if (i >= 0) {
+        size_t ui = cast__(size_t)i;
+        if (s > SIZE_MAX - ui)
+            return msg;
+
+        *out = s + ui;
+        return Ok;
+    }
+
+    size_t neg = cast__(size_t)(0u - (unsigned int)i);
+    if (s < neg) 
+        return msg;
+
+    *out = s - neg;
+    return Ok;
+}
 
