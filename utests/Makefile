@@ -8,7 +8,7 @@
 include ../src/Makefile
 
 AHRE_UTESTS=$(REPO_DIR)/utests
-# SANITIZE_FLAGS:= -fsanitize=leak,address,undefined,null,bounds,pointer-overflow
+SANITIZE_FLAGS:= -fsanitize=leak,address,undefined,null,bounds,pointer-overflow
 
 run_tests: run_test_ed_write run_test_range run_test_buf run_test_error run_test_iconv \
 	run_test_url run_test_cmd-params run_test_user-input run_test_reditline \
