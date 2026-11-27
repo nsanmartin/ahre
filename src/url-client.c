@@ -68,7 +68,8 @@ static bool _parse_opt(CmdParams p[_1_], CURLoption opt[_1_]) {
 }
 
 
-Err cmd_curl_set(CmdParams p[_1_]) {
+Err
+cmd_curl_set(CmdParams p[_1_]) {
     CURLoption opt;
     cmd_params_skip_space(p);
     if (!_parse_opt(p, &opt)) return "invalid curl conf option";

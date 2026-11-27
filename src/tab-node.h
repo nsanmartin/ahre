@@ -51,18 +51,21 @@ Err arl_of_tab_node_append(ArlOf(TabNode)* list, TabNode tn[_1_]);
 Err tab_node_current_doc(TabNode n[_1_], HtmlDocPtr* out[_1_] );
 /* Node */
 /* getters */
-Err  tab_node_childs(TabNode dn[_1_], ArlOf(TabNode)* out[_1_]);
+Err  tab_node_childs(TabNode* dn, ArlOf(TabNode)* out[_1_]);
 Err tab_node_child_count(TabNode dn[_1_], size_t out[_1_]);
 static inline HtmlDocPtr* tab_node_doc(TabNode n[_1_]) { return &n->doc; }
 static inline bool
 tab_node_have_current_child(TabNode n[_1_]) {return n->childs && n->childs->len != n->current_ix; }
-static inline TabNode*
-tab_node_current_child(TabNode n[_1_]) {return arlfn(TabNode, at)(n->childs, n->current_ix);}
 
 static inline bool tab_node_is_current_in_tab(TabNode n[_1_]) {
     if (tab_node_have_current_child(n)) return false;
     if (!n->parent) return true;
-    while (n && n->parent && n == tab_node_current_child(n->parent)) {
+    while (
+           n
+        && n->parent
+        && n->parent->childs
+        && n == arlfn(TabNode, at)(n->parent->childs, n->parent->current_ix)
+    ) {
         n = n->parent;
     }
     return !n || n->parent == NULL;

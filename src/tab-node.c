@@ -22,6 +22,14 @@ along with ahre; see the file LICENSE or see
 #include "generic.h"
 
 
+static Err
+tab_node_current_child(TabNode n[_1_], TabNode* out[_1_]) {
+    if (!n->childs) fail_e("TabNode has NULL as childs");
+    *out = arlfn(TabNode, at)(n->childs, n->current_ix);
+    return Ok;
+}
+
+
 /* ctor */
 static Err
 _tab_node_init_base_(TabNode n[_1_], TabNode* parent) {
@@ -232,7 +240,7 @@ tab_node_current_node_ix(TabNode n[_1_], size_t out[_1_]) {
 
     while (n) {
         prev = n;
-        n = arlfn(TabNode, at)(n->childs, n->current_ix);
+        try(tab_node_current_child(n, &n));
         if (n) {
             ++*out;
             for (size_t ix = 0; ix < prev->current_ix; ++ix) {
@@ -253,8 +261,11 @@ tab_node_show_title_cmd(CmdParams p[_1_], TabNode n[_1_]) {
 }
 
 
-Err  tab_node_childs(TabNode dn[_1_], ArlOf(TabNode)* out[_1_]) {
-    if (!dn->childs)  { *out = NULL;  fail_e("TabNode has no childs"); }
+Err
+tab_node_childs(TabNode* dn, ArlOf(TabNode)* out[_1_]) {
+    *out = NULL;
+    if (!dn) fail_e("TabNode is null");
+    if (!dn->childs)  fail_e("TabNode has no childs");
     *out = dn->childs;
     return Ok;
 }
@@ -265,9 +276,17 @@ tab_node_get_child_index_of(TabNode child[_1_], size_t out[_1_]) {
     ArlOf(TabNode)* tabchilds;
     try(tab_node_childs(child->parent, &tabchilds));
 
-    TabNode* beg = arlfn(TabNode, begin)(tabchilds);
-    *out = cast__(size_t)(child - beg);
-    return Ok;
+    /*
+     * This O(n) search is to validate child is in parent.childs.
+     * A O(1) search (beg <= child < end) is UB.
+     */
+    foreach__(TabNode,tabchilds,it) {
+        if (it == child) {
+            *out = cast__(size_t)(child - arlfn(TabNode, begin)(tabchilds));
+            return Ok;
+        }
+    }
+    fail_e("TabNode parent does not contains child");
 }
 
 Err

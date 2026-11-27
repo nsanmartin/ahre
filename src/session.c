@@ -209,7 +209,8 @@ Err session_close(Session s[_1_]) {
     return Ok;
 }
 
-void session_set_verbose(Session s[_1_], bool value) {
+void
+session_set_verbose(Session s[_1_], bool value) {
     url_client_set_verbose(session_url_client(s), value);
 }
 
