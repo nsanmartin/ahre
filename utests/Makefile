@@ -58,7 +58,7 @@ run_test_utils: test_utils
 run_test_tab-node: test_tab-node
 	../build/test_tab-node
 
-run_test_tabs: test_tab-node
+run_test_tabs: test_tabs
 	../build/test_tabs
 
 
