@@ -282,7 +282,7 @@ tablist_range_from_parsed_range(TabList tl[_1_], RangeParse p[_1_], Range r[_1_]
     switch (p->beg.tag) {
         case range_addr_curr_tag:
             try(tablist_current_node_ix(tl, &r->beg));
-            r->beg += cast__(size_t)p->beg.delta;
+            try(size_t_add_int(r->beg, p->beg.delta, &r->beg, "warn: range under/overflow"));
             break;
         case range_addr_none_tag:
         case range_addr_prev_tag: 
@@ -292,16 +292,17 @@ tablist_range_from_parsed_range(TabList tl[_1_], RangeParse p[_1_], Range r[_1_]
              try( size_t_from(&r->beg, p->beg.delta));
             break;
         case range_addr_end_tag:
-            r->beg = range_max + cast__(size_t)p->beg.delta;
+            try(size_t_add_int(range_max, p->beg.delta, &r->beg, "warn: range under/overflow"));
             break;
         case range_addr_num_tag:
-            r->beg = p->beg.n + cast__(size_t)p->beg.delta;
+            try(size_t_add_int(p->beg.n, p->beg.delta, &r->beg, "warn: range under/overflow"));
             break;
         default: return "error: invalid RangeParse beg tag";
     }
     switch (p->end.tag) {
         case range_addr_curr_tag:
-            try(tablist_current_node_ix(tl, &r->beg));
+            try(tablist_current_node_ix(tl, &r->end));
+            try(size_t_add_int(r->end, p->end.delta, &r->end, "warn: range under/overflow"));
             break;
         case range_addr_prev_tag: 
         case range_addr_search_tag:
@@ -312,10 +313,14 @@ tablist_range_from_parsed_range(TabList tl[_1_], RangeParse p[_1_], Range r[_1_]
         case range_addr_none_tag: r->end = 1 + r->beg;
             break;
         case range_addr_end_tag:
-            r->end = 1 + range_max + cast__(size_t)p->end.delta;
+            try(size_t_add_int(range_max, p->end.delta, &r->end, "warn: range under/overflow"));
+            if (r->end == SIZE_MAX) return "warn: range under/overflow";
+            ++r->end;
             break;
         case range_addr_num_tag:
-            r->end = 1 + p->end.n + cast__(size_t)p->end.delta;;
+            try(size_t_add_int(p->end.n, p->end.delta, &r->end, "warn: range under/overflow"));
+            if (r->end == SIZE_MAX) return "warn: range under/overflow";
+            ++r->end;
             break;
         default: return "error: invalid RangeParse end tag";
     }
