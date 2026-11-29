@@ -32,6 +32,9 @@ along with ahre; see the file LICENSE or see
 #include "cmd-out.h"
 
 
+#define is_space(C) isspace(cast__(unsigned char)(C))
+#define is_punct(C) ispunct(cast__(unsigned char)(C))
+
 static void textmod_trim_right(TextBufMods mods[_1_], size_t bound);
 
 static inline
@@ -39,10 +42,10 @@ Err draw_ctx_esc_code_pop(DrawCtx ctx[_1_]) {
     return arlfn(EscCode, pop)(draw_ctx_esc_code_stack(ctx)) ? Ok : "error: empty stack";
 }
 static bool ends_with_newline(StrView v) { return !v.len || v.items[v.len-1] == '\n'; }
-static bool ends_with_space(StrView v) { return v.len && isspace(v.items[v.len-1]); }
+static bool ends_with_space(StrView v) { return v.len && is_space(v.items[v.len-1]); }
 
 static bool requires_separation(StrView v) {
-    return v.len && !isspace(v.items[v.len-1]) && !ispunct(v.items[v.len-1]);
+    return v.len && !is_space(v.items[v.len-1]) && !is_punct(v.items[v.len-1]);
 }
 
 
@@ -88,10 +91,10 @@ typedef struct {
 
 static Err draw_text_buf_trim(DrawTextBuf sub[_1_]);
 static bool draw_text_buf_ends_with_space_or_empty(DrawTextBuf bf[_1_]) {
-    return !bf->buf.len || isspace(bf->buf.items[bf->buf.len-1]);
+    return !bf->buf.len || is_space(bf->buf.items[bf->buf.len-1]);
 }
 static bool draw_text_buf_ends_with_space(DrawTextBuf bf[_1_]) {
-    return bf->buf.len && isspace(bf->buf.items[bf->buf.len-1]);
+    return bf->buf.len && is_space(bf->buf.items[bf->buf.len-1]);
 }
 
 static bool draw_text_buf_ends_with_char(DrawTextBuf bf[_1_], char c) {
@@ -851,7 +854,7 @@ draw_tag_em(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
 
 Clean:
     draw_text_buf_clean(sub_text);
-    return Ok;
+    return err;
 }
 
 
@@ -883,7 +886,7 @@ draw_tag_title(DomNode node, DrawCtx ctx[_1_]) {
 
 static Err
 draw_strview_skipping_space(StrView s, DrawTextBuf text[_1_]) {
-     if (s.len && isspace(s.items[0]) && !draw_text_buf_ends_with_space_or_empty(text))
+     if (s.len && is_space(s.items[0]) && !draw_text_buf_ends_with_space_or_empty(text))
          try( draw_text_buf_append_lit__(text, " "));
 
      strview_trim_left_utf8_space(&s);
