@@ -39,6 +39,8 @@ Err draw_ctx_esc_code_pop(DrawCtx ctx[_1_]) {
     return arlfn(EscCode, pop)(draw_ctx_esc_code_stack(ctx)) ? Ok : "error: empty stack";
 }
 static bool ends_with_newline(StrView v) { return !v.len || v.items[v.len-1] == '\n'; }
+static bool ends_with_space(StrView v) { return v.len && isspace(v.items[v.len-1]); }
+
 static bool requires_separation(StrView v) {
     return v.len && !isspace(v.items[v.len-1]) && !ispunct(v.items[v.len-1]);
 }
@@ -85,6 +87,17 @@ typedef struct {
 } DrawTextBuf;
 
 static Err draw_text_buf_trim(DrawTextBuf sub[_1_]);
+static bool draw_text_buf_ends_with_space_or_empty(DrawTextBuf bf[_1_]) {
+    return !bf->buf.len || isspace(bf->buf.items[bf->buf.len-1]);
+}
+static bool draw_text_buf_ends_with_space(DrawTextBuf bf[_1_]) {
+    return bf->buf.len && isspace(bf->buf.items[bf->buf.len-1]);
+}
+
+static bool draw_text_buf_ends_with_char(DrawTextBuf bf[_1_], char c) {
+    return bf->buf.len && bf->buf.items[bf->buf.len-1] == c;
+}
+
 
 typedef struct { size_t col, row; } Coordinates;
 #define Hotl_Arl_T Coordinates
@@ -262,12 +275,6 @@ draw_ctx_append_sub_text(DrawTextBuf text[_1_], DrawTextBuf sub[_1_]) {
 }
 
 
-static bool
-draw_text_buf_last_isgraph(DrawTextBuf text[_1_]) {
-    Str* buf = draw_text_buf_buf(text);
-    return len__(buf) 
-        && isgraph(items__(buf)[len__(buf) - 1]);
-}
 
 
 static Err
@@ -745,16 +752,21 @@ static Err
 draw_tag_li(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
     DrawTextBuf sub = (DrawTextBuf){0};
 
-    Err err = draw_iter_childs(node, ctx, &sub);
-    if (!err) draw_text_buf_trim(&sub);
+    Err err = Ok;
+    tryjmp(err, Clean, draw_iter_childs(node, ctx, &sub));
+    tryjmp(err, Clean, draw_text_buf_trim(&sub));
 
-    if (!err && sub.buf.len) {
-        ok_then(err, draw_text_buf_append_lit__(text, " * "));
-        ok_then(err, draw_ctx_append_sub_text(text, &sub));
-        if (!err && sub.buf.items[sub.buf.len-1] != '\n')
-            ok_then(err, draw_text_buf_append_lit__(text, "\n"));
+    if (sub.buf.len) {
+        if (draw_text_buf_ends_with_char(text, ' '))
+            tryjmp(err, Clean, draw_text_buf_append_lit__(text, "* "));
+        else tryjmp(err, Clean, draw_text_buf_append_lit__(text, " * "));
+        tryjmp(err, Clean, draw_ctx_append_sub_text(text, &sub));
+        if (sub.buf.items[sub.buf.len-1] != '\n')
+            tryjmp(err, Clean, draw_text_buf_append_lit__(text, "\n"));
     }
 
+
+Clean:
     draw_text_buf_clean(&sub);
     return err;
 }
@@ -805,8 +817,6 @@ draw_tag_code(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
 
 static Err
 draw_tag_b(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
-    if (!isnull(dom_node_prev(node)) && draw_text_buf_last_isgraph(text))
-        try( draw_text_buf_append_lit__(text, " "));
     try(_hypertext_open_(ctx, text, draw_ctx_push_bold, space_str));
     try( draw_iter_childs(node, ctx, text));
     try( _hypertext_close_(ctx, text, draw_ctx_reset_color, space_str));
@@ -822,8 +832,6 @@ draw_tag_span(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
 
 static Err
 draw_tag_separating_with_space(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
-    if (draw_text_buf_last_isgraph(text))
-        try( draw_text_buf_append_lit__(text, " "));
     try( draw_iter_childs(node, ctx, text));
     return Ok;
 }
@@ -831,8 +839,6 @@ draw_tag_separating_with_space(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[
 
 static Err
 draw_tag_em(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
-    if (!isnull(dom_node_prev(node)) && draw_text_buf_last_isgraph(text))
-        try( draw_text_buf_append_lit__(text, " "));
     try(_hypertext_open_(ctx, text, draw_ctx_push_underline, NULL));
 
     Err err               = Ok;
@@ -875,10 +881,13 @@ draw_tag_title(DomNode node, DrawCtx ctx[_1_]) {
 }
 
 
- static Err
- draw_strview_skipping_space(StrView s, DrawTextBuf text[_1_]) {
-     if (s.len && !ispunct(s.items[0]) && draw_text_buf_last_isgraph(text))
+static Err
+draw_strview_skipping_space(StrView s, DrawTextBuf text[_1_]) {
+     if (s.len && isspace(s.items[0]) && !draw_text_buf_ends_with_space_or_empty(text))
          try( draw_text_buf_append_lit__(text, " "));
+
+     strview_trim_left_utf8_space(&s);
+
      while(s.len) {
          StrView word = strview_split_utf8_word(&s);
          if (!word.len) break;
@@ -896,17 +905,20 @@ draw_text(DomNode node,  DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
     StrView data = dom_node_text_view(node);
     if (!data.len) return Ok;
 
-    if (draw_ctx_pre(ctx)) {
-        //TODO Whitespace inside this element is displayed as written,
-        //with one exception. If one or more leading newline characters
-        //are included immediately following the opening <pre> tag, the
-        //first newline character is stripped. 
-        //https://developer.mozilla.org/en-US/docs/Web/HTML/Element/pre
-        try( draw_text_buf_append(text, data));
-    } else if (strview_skip_space_inplace(&data)) {
-        /* If it's not the first then separate with previous with space */
-        try( draw_strview_skipping_space(data, text));
-    } 
+    const bool data_ends_with_space = ends_with_space(data);
+
+    //TODO Whitespace inside this element is displayed as written, with one
+    //exception. If one or more leading newline characters are included
+    //immediately following the opening <pre> tag, the first newline character
+    //is stripped.
+    //https://developer.mozilla.org/en-US/docs/Web/HTML/Element/pre
+    if (draw_ctx_pre(ctx)) return draw_text_buf_append(text, data);
+
+    strview_trim_right_utf8_space(&data);
+    if (data.len) try( draw_strview_skipping_space(data, text));
+
+    if (data_ends_with_space && !draw_text_buf_ends_with_space(text))
+        try( draw_text_buf_append_lit__(text, " "));
 
     if (!isnull(dom_node_first_child(node)) || !isnull(dom_node_last_child(node)))
         return "error: unexpected text elem with childs";
