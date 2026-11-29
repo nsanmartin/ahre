@@ -19,7 +19,7 @@ along with ahre; see the file LICENSE or see
 #ifndef __AHRE_JS_ENGINE_H__
 #define __AHRE_JS_ENGINE_H__
 
-extern size_t JS_EVAL__ERR_MSG_LEN;
+extern size_t JS_EVAL__MSG_LEN;
 extern char   JS_EVAL__MSGBUF[MAX_MSG_LEN+1];
 #define js_eval_err_fmt(Fmt, ...) err_fmt_buf(JS_EVAL__MSGBUF, MAX_MSG_LEN, Fmt,__VA_ARGS__)
 

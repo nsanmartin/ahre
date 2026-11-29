@@ -123,7 +123,7 @@ static JSValueConst console_log_not_implemented_impl(JSContext* ctx, StrView fna
     if (Argc < N) return JS_ThrowTypeError(ctx, "fn %s requires %n params", __func__, N); }
 
 #define err_jse(Msg) err_fmt("error jse: %s %s\n", Msg, file_line__)
-#define throw(Msg) return JS_ThrowPlainError(ctx, "ahre: %s: %s", Msg, file_line__)
+#define throw_plain_js(Ctx, Msg) do{return JS_ThrowPlainError(Ctx, "ahre: %s: %s", Msg, file_line__);}while(0)
 
 #define js_fn__(FnName) JSValue FnName(JSContext* ctx, JSValueConst this, int argc, JSValueConst *argv)
 #define js_fn_n__(FnName, ...) JSValue FnName(JSContext* ctx, JSValueConst this, int argc, JSValueConst *argv, __VA_ARGS__)
@@ -256,12 +256,12 @@ console_msg(JSContext *ctx, JSValueConst this, int argc, JSValueConst *argv, Str
         if (len) {
             e = str_append(buf, sv(arg, len));
             JS_FreeCString(ctx, arg);
-            if (e) throw(e);
+            if (e) throw_plain_js(ctx, e);
         }
     }
     tryjmp (e,Ret, str_append(buf, svl("\n")));
 Ret:
-    if (e) throw(e);
+    if (e) throw_plain_js(ctx, e);
     return rv;
 }
 
@@ -328,7 +328,7 @@ singleton_add__(
 ) {
     JSValue obj;
     try(init_instance(&obj, class_id, ctx));
-    if (JS_SetOpaque(obj, opaque)) err_jse("could not set the singleton");
+    if (JS_SetOpaque(obj, opaque)) return err_jse("could not set the singleton");
     try(set_property_str(ctx, global, name, obj));
     return Ok;
 }
@@ -351,15 +351,15 @@ js_value_to_dom_elem(JSValueConst jsv)
 static JSValueConst
 console_log_not_implemented_impl(JSContext* ctx, StrView fname) {
     JSValueConst console = get_global(ctx, "console");
-    Str*    buf = JS_GetOpaque(console, console_class_id);
-    if (!buf) return JS_ThrowTypeError(ctx, "ahre: JS_GetOpaque returned NULL");
-    Err e = Ok;
+    Err e                = Ok;
+    Str* buf             = JS_GetOpaque(console, console_class_id);
+    if (!buf) { e = "ahre: JS_GetOpaque returned NULL"; goto Clean; }
     tryjmp(e,Clean, str_append(buf, svl("TODO: ")));
     tryjmp(e,Clean, str_append(buf, fname));
     tryjmp(e,Clean, str_append(buf, svl(" not implemented.\n You can send patch to https://codeberg.org/nsm/ahre\n")));
 Clean:
     JS_FreeValue(ctx, console);
-    if (e) throw(e);
+    if (e) throw_plain_js(ctx, e);
     return JS_UNDEFINED;
 }
 
@@ -371,7 +371,7 @@ console_log_helper(JSContext* ctx, StrView msg) {
     tryjmp(e,Clean, str_append(buf, msg));
 Clean:
     JS_FreeValue(ctx, console);
-    if (e) throw(e);
+    if (e) throw_plain_js(ctx, e);
     return JS_UNDEFINED;
 }
 
@@ -397,6 +397,7 @@ js_set_n__(_set_textContent_impl, DomElem elem)
     if (isnull(elem)) return JS_ThrowTypeError(ctx, "ahre: cannot set textContext of NULL");
     size_t len;
     const char* new_content = JS_ToCStringLen(ctx, &len, val);
+    if (new_content) throw_plain_js(ctx, "ahre: cannot set textContext of NULL");
 
     Err e = dom_elem_set_text_content(elem, sv(new_content, len));
     JS_FreeCString(ctx, new_content);
@@ -531,7 +532,7 @@ static js_get__(element_get_id)
     if (isnull(elem)) return JS_ThrowTypeError(ctx, "ahjs: cannot convert js to dom elem");
 
     StrView value = dom_elem_attr_value(elem, svl("id"));
-    if (!value.len || !value.items) return JS_NULL;
+    if (!value.len || !value.items) return  JS_NewString(ctx, "");
 
     return JS_NewStringLen(ctx, (char*)value.items, value.len);
 }
@@ -541,8 +542,6 @@ static js_set__(element_set_id)
     DomElem elem = js_value_to_dom_elem(this);
     if (isnull(elem)) return JS_ThrowTypeError(ctx, "ahjs element is null");
 
-    StrView value = dom_elem_attr_value(elem, svl("id"));
-    if (!value.len || !value.items) return JS_NULL;
 
     size_t len;
     const char *cstr = JS_ToCStringLen(ctx, &len, val);
@@ -568,6 +567,7 @@ element_getAttribute(JSContext *ctx, JSValueConst this, int argc, JSValueConst *
     if (!attr) return JS_ThrowTypeError(ctx, "invalid attribute");
 
     StrView value = dom_elem_attr_value(elem, sv(attr, attrlen));
+    JS_FreeCString(ctx, attr);
     if (!value.len || !value.items) return JS_NULL;
 
     return JS_NewStringLen(ctx, (char*)value.items, value.len);
@@ -1019,12 +1019,11 @@ static js_set__(document_set_title)
 
     size_t len;
     const char* new_content = JS_ToCStringLen(ctx, &len, val);
-    if (new_content) {
-        e = dom_elem_set_text_content(title, sv(new_content, len));
-        JS_FreeCString(ctx, new_content);
-        if (e) return JS_ThrowTypeError(ctx, "%s", e);
-    }
+    if (!new_content) throw_plain_js(ctx, "JS_ToCString failure");;
 
+    e = dom_elem_set_text_content(title, sv(new_content, len));
+    JS_FreeCString(ctx, new_content);
+    if (e) return JS_ThrowTypeError(ctx, "%s", e);
     return JS_UNDEFINED;
 }
 
@@ -1174,7 +1173,7 @@ mk_not_impl_setter(document_location)
 
 static js_get__(document_get_cookie) {
     HtmlDoc* d = JS_GetOpaque(this, document_class_id);
-    if (!d) throw("no document");
+    if (!d) throw_plain_js(ctx, "no document");
     JSValue rv = JS_UNDEFINED;
 
     ArlOf(Str) cookies = (ArlOf(Str)){0};
@@ -1210,7 +1209,7 @@ Clean:
 static js_set__(document_set_cookie) {
     Err      e = Ok;
     HtmlDoc* d = JS_GetOpaque(this, document_class_id);
-    if (!d) throw("no document");
+    if (!d) throw_plain_js(ctx, "no document");
     const char* cookie = JS_ToCString(ctx, val);
     if (!cookie) return JS_UNDEFINED;
 
@@ -1253,13 +1252,13 @@ Clean:
     str_clean(&buf);
     w_curl_free(host);
     w_curl_free(path);
-    if (e) throw(e);
+    if (e) throw_plain_js(ctx, e);
     return JS_UNDEFINED;
 }
 
 static js_get__(document_documentElement) {
     HtmlDoc* d = JS_GetOpaque(this, document_class_id);
-    if (!d) throw("no document");
+    if (!d) throw_plain_js(ctx, "no document");
     Dom dom          = htmldoc_dom(d);
     DomNode root     = dom_root(dom);
     DomElem doc_elem = dom_elem_from_node(root);
@@ -1273,7 +1272,7 @@ static const JSCFunctionListEntry document_fn_list[] = {
     JS_CGETSET_DEF("head",             document_head,            not_impl_setter_name__(document_head)),
     JS_CGETSET_DEF("location",         location_getter,          not_impl_setter_name__(document_location)),
     JS_CGETSET_DEF("title",            document_get_title,       document_set_title),
-    JS_CGETSET_DEF("documentElemeent", document_documentElement, js_set_noop),
+    JS_CGETSET_DEF("documentElement",  document_documentElement, js_set_noop),
 
     JS_CFUNC_DEF("createElement",  1, document_createElement),
     JS_CFUNC_DEF("getElementById", 1, document_getElementById),
@@ -1434,10 +1433,10 @@ mk_not_impl_fn(location, toString)
 
 static js_get__(location_get_href) {
     HtmlDoc* d = JS_GetOpaque(this, location_class_id);
-    if (!d) throw("no document in location");
+    if (!d) throw_plain_js(ctx, "no document in location");
     char* url;
     Err e = url_cstr_malloc(*htmldoc_url(d), &url);
-    if (e) throw(e);
+    if (e) throw_plain_js(ctx, e);
     JSValue rv = JS_NewString(ctx, url);
     w_curl_free(url);
     return rv;
@@ -1446,7 +1445,7 @@ static js_get__(location_get_href) {
 static JSValue replace_doc_url (JSContext* ctx, JSValueConst this, JSValueConst val) {
     JSValue rv = JS_UNDEFINED;
     HtmlDoc* d = JS_GetOpaque(this, location_class_id);
-    if (!d) throw("no document in location");
+    if (!d) throw_plain_js(ctx, "no document in location");
     const char* url = JS_ToCString(ctx, val);
     if (!url) return rv;
 
@@ -2084,6 +2083,7 @@ url_search_params_delete_impl(URLSearchParams data[_1_], StrView name)
 {
     arlfn(UrlParam,remove)(data, &(UrlParam){.fst=_str_from_view_(name)});
 }
+
 static js_fn__(url_search_params_delete) {
     if (argc < 1) return JS_ThrowTypeError(ctx, "delete requires name");
     URLSearchParams* data = JS_GetOpaque(this, URLSearchParams_class_id);
@@ -2376,7 +2376,7 @@ jse_init(Session* session, HtmlDoc* htmldoc) {
     if (!js) return err_internal("no JsEngine in HtmlDoc");
 
     js->rt = JS_NewRuntime();
-    if (!js->rt) err_internal("could not initialize quickjs runtime");
+    if (!js->rt) return err_internal("could not initialize quickjs runtime");
 
     js->ctx = JS_NewContext(js->rt);
     if (!js->ctx) { e=err_internal("could not initialize quickjs runtime"); goto Fail; }
@@ -2386,11 +2386,11 @@ jse_init(Session* session, HtmlDoc* htmldoc) {
 
     global = JS_GetGlobalObject(js->ctx);
 
-    try(set_property_str(js->ctx, global, "window",     JS_DupValue(js->ctx, global)));
-    try(set_property_str(js->ctx, global, "self",       JS_DupValue(js->ctx, global)));
-    try(set_property_str(js->ctx, global, "top",        JS_DupValue(js->ctx, global)));
-    try(set_property_str(js->ctx, global, "parent",     JS_DupValue(js->ctx, global)));
-    try(set_property_str(js->ctx, global, "globalThis", JS_DupValue(js->ctx, global)));
+    tryjmp(e, Fail, set_property_str(js->ctx, global, "window",     JS_DupValue(js->ctx, global)));
+    tryjmp(e, Fail, set_property_str(js->ctx, global, "self",       JS_DupValue(js->ctx, global)));
+    tryjmp(e, Fail, set_property_str(js->ctx, global, "top",        JS_DupValue(js->ctx, global)));
+    tryjmp(e, Fail, set_property_str(js->ctx, global, "parent",     JS_DupValue(js->ctx, global)));
+    tryjmp(e, Fail, set_property_str(js->ctx, global, "globalThis", JS_DupValue(js->ctx, global)));
 
     tryjmp(e, Fail, init_js_class(&mk_jsclass(node, NULL), js->ctx));
     tryjmp(e, Fail, init_js_class(&mk_jsclass(element, &node_class_id), js->ctx));
@@ -2418,7 +2418,7 @@ jse_init(Session* session, HtmlDoc* htmldoc) {
     JS_FreeValue(js->ctx, global);
     return Ok;
 Fail:
-    JS_FreeValue(js->ctx, global);
+    if (js->ctx) JS_FreeValue(js->ctx, global);
 
     jse_clean(js);
     return e;
