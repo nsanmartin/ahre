@@ -1,4 +1,8 @@
-v0.2.8 (01 Nov 2026)
+v0.2.10 (29 Nov 2026)
+	* ui: remove isocline (requider to harden build).
+	* ui: implement ranges for | (tabs command).
+
+v0.2.9 (01 Nov 2026)
 	* ui  : Add `.save` cmd to save (cache) source to local standard path.
 	* ui  : Add `:"` cmd to print current line and line count.
 	* draw: draw local folder as html allowing navigation.
