@@ -122,7 +122,7 @@ _ui_vi_read_vi_mode_keys_(Session s[_1_], KeyCmd cmd[_1_]) {
 }
 
 static inline Err
-_raw_reditline_(unsigned char first, ArlOf(const_cstr) history[_1_], char* out[_1_]) {
+_raw_reditline_(char first, ArlOf(const_cstr) history[_1_], char* out[_1_]) {
     char buf[] = { first, '\0' };
     *out = reditline(NULL, buf, history);
     if (reditline_error(*out)) return *out;
@@ -146,7 +146,7 @@ ui_vi_mode_read_input(Session* s, const char* prompt, char* out[_1_]) {
         while (!cmd)
             tryjmp(err, Reset_Termios, _ui_vi_read_vi_mode_keys_(s, &cmd));
         if (_is_cmd_char_(cast__(unsigned char)cmd))
-            tryjmp(err, Reset_Termios, _raw_reditline_(cast__(unsigned char)cmd, session_input_history(s), out));
+            tryjmp(err, Reset_Termios, _raw_reditline_(cmd, session_input_history(s), out));
         else break;
     }
 Reset_Termios:

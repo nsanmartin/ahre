@@ -78,6 +78,7 @@ test_range: $(AHRE_UTESTS)/test_range.c \
 		-o $(AHRE_BUILD)/$@ \
 		\
 		$^ \
+		$(AHRE_LDFLAGS) $(AHRE_LDLIBS) \
 		-lcurl -llexbor -lm
 
 test_buf: $(AHRE_UTESTS)/test_buf.c $(AHRE_BUILD)/str.o $(AHRE_BUILD)/sys.o $(AHRE_BUILD)/cmd-out.o
@@ -108,6 +109,7 @@ test_ed_write: $(AHRE_UTESTS)/test_ed_write.c \
 		-o $(AHRE_BUILD)/$@ \
 		\
 		$^ \
+		$(AHRE_LDFLAGS) $(AHRE_LDLIBS) \
 		-lcurl -llexbor -lm
 
 
@@ -128,6 +130,7 @@ test_url: $(AHRE_UTESTS)/test_url.c \
 		$(AHRE_BUILD)/$@ \
 		\
 		$^ \
+		$(AHRE_LDFLAGS) $(AHRE_LDLIBS) \
 		-lcurl -llexbor -lm
 
 test_cmd-params:$(AHRE_UTESTS)/test_cmd-params.c \
@@ -149,6 +152,7 @@ test_user-input:$(AHRE_UTESTS)/test_user-input.c \
 	$(QUICKJS_LIB)
 	$(CC) $(AHRE_CFLAGS) $(SANITIZE_FLAGS) $(AHRE_INCLUDE) -I. -I$(AHRE_UTESTS) \
 		-o $(AHRE_BUILD)/$@ $^  \
+		$(AHRE_LDFLAGS) $(AHRE_LDLIBS) \
 		-lcurl -llexbor -lm
 
 
@@ -170,6 +174,7 @@ test_htmldoc: $(AHRE_UTESTS)/test_htmldoc.c \
 	$(QUICKJS_LIB)
 	$(CC) $(AHRE_CFLAGS) $(SANITIZE_FLAGS) $(AHRE_INCLUDE) -I. -I$(AHRE_UTESTS) \
 		-o $(AHRE_BUILD)/$@ $^  \
+		$(AHRE_LDFLAGS) $(AHRE_LDLIBS) \
 		-lcurl -llexbor -lm
 
 
@@ -196,6 +201,7 @@ test_tab-node:$(AHRE_UTESTS)/test_tab-node.c \
 	$(QUICKJS_LIB)
 	$(CC) $(AHRE_CFLAGS) $(SANITIZE_FLAGS) $(AHRE_INCLUDE) -I. -I$(AHRE_UTESTS) \
 		-o $(AHRE_BUILD)/$@ $^ \
+		$(AHRE_LDFLAGS) $(AHRE_LDLIBS) \
 		-lcurl -llexbor -lm
 
 
@@ -211,4 +217,5 @@ test_tabs:$(AHRE_UTESTS)/test_tabs.c \
 	$(QUICKJS_LIB)
 	$(CC) $(AHRE_CFLAGS) $(SANITIZE_FLAGS) $(AHRE_INCLUDE) -I. -I$(AHRE_UTESTS) \
 		-o $(AHRE_BUILD)/$@ $^ \
+		$(AHRE_LDFLAGS) $(AHRE_LDLIBS) \
 		-lcurl -llexbor -lm
