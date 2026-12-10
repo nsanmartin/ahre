@@ -70,7 +70,7 @@ w_curl_set_url(CurlPtr curl, Url url[_1_]) {
     if (CURLE_OK == code) return Ok;
     return err_fmt("error: curl failed to set url %s", curl_easy_strerror(code));
 
-    // TODO: once this fix 
+    // WORKARROUND (libcurl):
     // https://github.com/curl/curl/commit/5ffc73c78ec48f6ddf38c68ae7e8ff41f54801e6 
     // is available replace this implementation
     /* CURL* curlu = url_cu(htmldoc_url(htmldoc)); */
