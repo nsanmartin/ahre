@@ -122,8 +122,9 @@ _ui_vi_read_vi_mode_keys_(Session s[_1_], KeyCmd cmd[_1_]) {
 }
 
 static inline Err
-_raw_reditline_(char first, ArlOf(const_cstr) history[_1_], char* out[_1_]) {
-    char buf[] = { first, '\0' };
+_raw_reditline_(KeyCmd first, ArlOf(const_cstr) history[_1_], char* out[_1_]) {
+    if (first < 0 || first > CHAR_MAX) fail_e("expecting a nonnegatve char from keyboard");
+    char buf[] = { (char)first, '\0' };
     *out = reditline(NULL, buf, history);
     if (reditline_error(*out)) return *out;
     if (*out && redit_history_add(history, *out)) return "error: reditline_history failure";
