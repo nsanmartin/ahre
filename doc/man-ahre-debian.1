@@ -1,0 +1,185 @@
+=pod
+
+=head1 NAME
+
+ahre - a text browser for reading the internet from the terminal
+
+=head1 SYNOPSIS
+
+B<ahre> [B<-m>|B<--monochrome>] [B<-b> I<FILE>|B<--bookmark> I<FILE>]
+     [B<-c> I<AHRE_CMD>|B<--cmd> I<AHRE_CMD>]
+     [B<-d> I<DATA> I<URL>|B<--data> I<DATA> I<URL>]
+     [B<-h>|B<--help>] [B<-i> I<IFACE>|B<--input> I<IFACE>]
+     [B<-j>|B<--js>] [B<-v>|B<--version>]
+
+=head1 DESCRIPTION
+
+C<ahre> is a text browser for reading the internet from the terminal.
+
+It uses libcurl to transfer data and lexbor to parse the HTML,
+providing a textual user interface similar (but different) to that of
+edbrowse(1). It is a work in progress, so many features are still
+waiting to be implemented and this page will be updated accordingly.
+It also uses quickjs-ng to evaluate scripts but DOM bindings are not
+yet implemented.
+
+
+=head1 ELEMENT MARKERS AND COMMANDS
+
+C<ahre> presents the text from the documents, marking certain elements
+surrounding them with special characters and (unless launched with
+C<-m> or C<--monochrome>) with specific colors. (The monochrome mode
+tries to be more similar to edbrowse.) It also assigns an ID to each
+element.
+
+For example, C<< <a> >> elements with a C<href> attribute are marked
+with square brackets. Thus, the first link looks like
+C<[0.first link text]>, the second like C<[1.second link text]>, and
+so on. IDs are represented in base 36, so the tenth is
+C<[A.tenth link]>, the sixteenth is C<[G.sixteenth link]>, and so on.
+In non-monochrome mode they appear blue.
+
+C<input> elements are red and marked with curly brackets, and images
+are marked with parentheses and shown green.
+
+Because the interface is the keyboard, those characters are used to
+run commands specific to the corresponding element class. The command
+to navigate to the first link is C<[0*> (or C<[0> for short, since it
+is the most common command and therefore the default). A range can be
+used to refer to several elements at once. For example, to show the
+attributes of the links (including the C<href>), use the C<"> (double
+quote) command over a range, which of course could be a single
+element. Thus, C<[0,4"> prints the attributes of the first 5 links as
+a message on the screen. C<%> may be used for the full range, just
+like in vim(1).
+
+There are not currently many commands for images, but at least an
+image can be downloaded to a file with C<(1 s filename>. The file can
+then be viewed with a favorite image viewer. Displaying images
+directly in the terminal is a possible future feature, but not a
+priority, since there are already many programs that can do so for
+images downloaded with C<ahre>.
+
+C<ahre> currently supports only some input elements. For example, the
+text (or search) inputs such as the one used by DuckDuckGo have an
+equal sign between the id and the current value. Type C<{0=ahre> to
+set its value to search whether DuckDuckGo knows anything about
+C<ahre> (currently it doesn't). To avoid echoing the input on screen
+(for example when typing a password while someone may be watching),
+type C<{0=> first; C<ahre> will then prompt for the value and display
+C<*******> instead of the actual characters.
+
+Submit inputs, as well as buttons, use a bar C</> between the id and
+the text. For example, DuckDuckGo's looks like C<{1/Search}>, and the
+input text can be searched for with C<{1*> (or, similar to the
+anchors, with just C<{1>).
+
+The text itself is not marked, but commands on the text use the C<:>
+character as a prefix. For example, navigate to the first line of the
+current page with C<:1>, or navigate forward to the first match of a
+regular expression with C<:/REGEX>. Note that the slash must be
+preceded by the colon.
+
+The source HTML of the document can be inspected using the "less
+than" commands. C<< < s filename >> writes the source to the named
+file, and C<< </REGEX >> searches for REGEX. C<< <% >> prints the
+file to the screen as a message.
+
+C<.> is used for current-document commands. For instance, C<.">
+shows information about the current document (including its title and
+URL), and C<.draw> redraws it on the screen (useful after resizing
+the number of columns, to apply the change to the screen). The
+current document can be bookmarked with C<.+BOOKMARK_SECTION_NAME> or
+C<.+/BOOKMARK_SECTION_NAME>. The first form adds the page to the
+given bookmark, creating it if necessary; the second searches for any
+bookmark section whose name starts with the given string and adds the
+page only if exactly one such section exists. This helps when typos
+are common.
+
+The tab commands start with the C<|> character. In C<ahre>, tabs form
+a tree with an empty root. Every time a link present in a document is
+"opened", a new tab is added as a child of that document and becomes
+current. Navigating back and opening another (or the same) URL adds
+another child of the document, as a sibling of the first. Opening a
+URL directly (rather than following a link) adds a child of the root
+instead.
+
+The bare C<|> shows the entire tree as a message on the screen. Each
+tab has a "path": C<0.> is the first visited page, C<1.> is a second
+one opened by providing a URL, and the first link opened in that
+second page has path C<1.0.>. The current tab is marked with C<[+]>.
+
+Each page opened via a URL (not a link) is the root of a subtree
+whose children are pages opened via links, all of whose paths start
+with the same number. Each subtree has a (sub-)current tab,
+indicated in the tabs message with C<[ ]> (or C<[+]> if it is the
+current one).
+
+Tab commands can be preceded by a range and in that case the tree
+of tabs is flattened. To see all tabs as list use C<|%> and you
+jump to a specific tab type
+C<|1> and so on. Navigate back with C<|_> (note that C<|-> means
+instead C<-1>, which means C<current - 1>.
+
+There are also the less specific "session" commands. Any session
+command may be prefixed with a backslash C<\>, which is optional in
+the C<fgets> and C<isocline> modes (modes similar to edbrowse that
+minimize the amount of output shown to the user). The visual mode
+(which has shortcuts such as the space bar to page down and backspace
+to page up) requires the backslash to introduce session commands,
+because otherwise the input is interpreted as shortcuts; the
+backslash "escapes" the shortcut.
+
+Appending C<?> to a command or subcommand shows either the list of
+subcommands or the documentation for that command (some
+documentation may be incomplete).
+
+For example, C<\?> lists all commands.
+
+
+=begin verbatim
+
+    ?
+    bookmarks
+    curl
+    echo
+    get
+    post
+    quit
+    set
+    '$
+    '|
+    '.
+    ':
+    '<
+    '=
+    '[
+    '{
+    '(
+    'z
+
+=end verbatim
+
+which are the session commands and the mentioned prefix characters.
+The most used command is C<get>. C<\g> alone may be typed, since no
+other command (so far) starts with the letter C<g>. A page is fetched
+(a URL is opened) with C<\g URL>, for example C<\g ahre.pages.dev>.
+This fetches the page and adds a subtree to the tabs. In visual mode
+the first page is shown; in more textual modes all lines can of
+course be printed with C<:%>.
+
+Another useful command is C<quit>. Unlike vim(1), the program is not
+quit with C<:q>, but with C<\q>.
+
+The C<get> command is also useful to open the bookmarks file. C<ahre>
+maintains a default bookmarks file (by default in
+F<~/.config/ahre/bookmark.html>). C<ahre>'s bookmarks file is just
+like w3m(1)'s bookmark: a simple HTML file with one C<< <h2> >> per
+section. Similarly to w3m(1), another bookmarks file can be used with
+the C<-b> or C<--bookmark> option.
+
+=head1 SEE ALSO
+
+L<edbrowse(1)>, L<w3m(1)>
+
+=cut
