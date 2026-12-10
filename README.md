@@ -1,4 +1,7 @@
 # `<a>` ahre
+
+A text browser for reading the internet from the terminal.
+
 ```
     _/_/_/_/_/_/_/_/_/_/_/_/_/___/
    __/_/_/_/_/_/_/_/_/_/_/_/_/__/
@@ -6,8 +9,6 @@
  ____/_/_/_/_/_/_/_/_/_/_/____/
 __/__/__/___________/__/__/__/
 ```
-
-A text browser for reading the internet from the terminal.
 
 ## Website
 [ahre web page](https://www.nongnu.org/ahre/)
