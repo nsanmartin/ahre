@@ -76,7 +76,7 @@ clean-cscope:
 	find . -type f -name "cscope.*" -delete
 
 clean: clean-cscope clean-tags
-	find build -type f -delete
+	if [ -d build ]; then find build -type f -delete; fi
 
 distclean: clean
 
