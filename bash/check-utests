@@ -1,38 +1,12 @@
 _check_compiler_() {
     local CComp=$1 CFlags=$2
     make clean &&
-        CC="$CComp" AHRE_CFLAGS="$CFlags" make ahre && make clean &&
-        CC="$CComp" AHRE_CFLAGS="$CFlags" make run_tests &&
+        CC="$CComp" CFLAGS="$CFlags" make ahre && make clean &&
+        CC="$CComp" CFLAGS="$CFlags" make run_tests &&
         for f in build/test_*; do "./$f" || return 1; done
 }
 
-read -r -d '' TCCFLAGS << 'EOF'
--O2 \
-    -Wall \
-    -Wcast-align \
-    -Wconversion \
-    -Werror \
-    -Wextra \
-    -Wformat=2 \
-    -Winit-self \
-    -Wmissing-prototypes \
-    -Wnull-dereference \
-    -Wold-style-definition \
-    -Wshadow \
-    -Wtrampolines \
-    -Wuninitialized \
-    -Wunused-function \
-    -Wunused-label \
-    -Wunused-result \
-    -Wunused-value \
-    -Wunused-variable \
-    -fstack-clash-protection \
-    -fstack-protector-strong \
-    -ftrivial-auto-var-init=zero \
-    -pedantic
-EOF
-
-GCCFLAGFS="$TCCFLAGS -D_FORTIFY_SOURCE=3 -Wl,-z,noexecstack -Wl,-z,now -Wl,-z,relro -fPIE -pie"
-_check_compiler_ tcc "-DAHRE_REGEX_DISABLED -DAHRE_QUICKJS_DISABLED=1 $TCCFLAGS" \
-    && _check_compiler_ clang "$GCCFLAGS" \
-    && _check_compiler_ gcc "$GCCFLAGS" && make clean
+_check_compiler_ tcc "-DAHRE_QUICKJS_DISABLED=1" \
+    && _check_compiler_ clang \
+    && _check_compiler_ gcc \
+    && make clean

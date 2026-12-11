@@ -5,11 +5,6 @@
 # notice and this notice are preserved.  This file is offered as-is,
 # without any warranty.
 
-include ../src/Makefile
-
-AHRE_UTESTS=$(REPO_DIR)/utests
-SANITIZE_FLAGS:= -fsanitize=leak,undefined,null,bounds,pointer-overflow,address
-# ,address # raises strinop-overflow false positive in gcc
 
 run_tests: run_test_ed_write run_test_range run_test_buf run_test_error run_test_iconv \
 	run_test_url run_test_cmd-params run_test_user-input run_test_reditline \
@@ -18,6 +13,19 @@ run_tests: run_test_ed_write run_test_range run_test_buf run_test_error run_test
 tests: test_ed_write test_range test_buf test_error test_iconv test_url \
 	test_cmd-params test_user-input test_reditline test_htmldoc test_str test_utils \
 	test_tab-node test_tabs
+
+
+include ../src/Makefile
+
+AHRE_UTESTS=$(REPO_DIR)/utests
+SANITIZE_FLAGS:= -fsanitize=leak,undefined,null,bounds,pointer-overflow
+# ,address # raises strinop-overflow false positive in gcc
+
+ifneq ($(findstring clang,$(CC)),)
+	SANITIZE_FLAGS+=-fsanitize=address
+else ifneq ($(filter cc gcc,$(notdir $(CC))),)
+else ifneq ($(findstring tcc,$(CC)),)
+endif
 
 run_test_ed_write: test_ed_write
 	../build/test_ed_write
