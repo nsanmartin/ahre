@@ -64,7 +64,7 @@ AHRE_OBJ          = $(AHRE_SRCS:$(AHRE_SRCDIR)/%.c=$(AHRE_OBJDIR)/%.o)
 AHRE_PREPROCESSED = $(AHRE_SRCS:$(AHRE_SRCDIR)/%.c=$(AHRE_OBJDIR)/__pre__%.c)
 
 
-AHRE_INCLUDE = -I. -I$(REPO_DIR)/hotl/include
+AHRE_INCLUDE = -I. -I$(REPO_DIR)
 AHRE_DEPS    = $(AHRE_OBJ)
 
 ###########################

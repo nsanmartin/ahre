@@ -104,11 +104,11 @@ static bool draw_text_buf_ends_with_char(DrawTextBuf bf[_1_], char c) {
 
 typedef struct { size_t col, row; } Coordinates;
 #define Hotl_Arl_T Coordinates
-#include "arl.h"
+#include <hotl/arl.h>
 
 #define Hotl_LipMap_KT Coordinates
 #define Hotl_LipMap_VT unsigned
-#include "lipmap.h"
+#include <hotl/lipmap.h>
 
 typedef LipOf(Coordinates,unsigned) CoordToUint;
 typedef struct { CoordToUint map; ArlOf(Coordinates) lst; } ColSpan;
@@ -1487,7 +1487,7 @@ draw_rec_tag(DomNode node, DrawCtx ctx[_1_], DrawTextBuf text[_1_]) {
 
 #define Hotl_Arl_T DrawTextBuf
 #define Hotl_Arl_T_Clean draw_text_buf_clean
-#include <arl.h>
+#include <hotl/arl.h>
 typedef ArlOf(DrawTextBuf) DrawRow;
 
 #define draw_row_append(R,T) ((!arlfn(DrawTextBuf,append)(R,T)) ? "error: draw_row_append failure": Ok)
@@ -1501,7 +1501,7 @@ typedef ArlOf(DrawTextBuf) DrawRow;
 
 #define Hotl_Arl_T DrawRow
 #define Hotl_Arl_T_Clean arlfn(DrawTextBuf,clean)
-#include <arl.h>
+#include <hotl/arl.h>
 
 
 typedef ArlOf(DrawRow) DrawTable;
@@ -1526,7 +1526,7 @@ typedef struct { size_t nrows, ncols; } CellDims;
  * ArlOf(CellDims)
  */
 #define Hotl_Arl_T CellDims
-#include <arl.h>
+#include <hotl/arl.h>
 /********************************/
 
 
@@ -1539,7 +1539,7 @@ static void cell_part_clean(DrawTextBuf c[_1_]) { arlfn(ModAt, clean)(&c->mods);
  */
 #define Hotl_Arl_T CellPart
 #define Hotl_Arl_T_Clean cell_part_clean
-#include <arl.h>
+#include <hotl/arl.h>
 typedef ArlOf(CellPart) SplittedCell;
 #define splitted_cell_append(C,T) ((!arlfn(CellPart,append)(C,T))?"error: arl append":Ok)
 #define splitted_cell_clean arlfn(CellPart,clean)
@@ -1553,7 +1553,7 @@ typedef ArlOf(CellPart) SplittedCell;
 
 #define Hotl_Arl_T SplittedCell
 #define Hotl_Arl_T_Clean splitted_cell_clean
-#include <arl.h>
+#include <hotl/arl.h>
 typedef ArlOf(SplittedCell) SplittedRow;
 #define splitted_row_append_cell(C,T) ((!arlfn(SplittedCell,append)(C,T))?"error: arl append":Ok)
 #define splitted_row_clean arlfn(SplittedCell,clean)
@@ -1567,7 +1567,7 @@ typedef ArlOf(SplittedCell) SplittedRow;
 
 #define Hotl_Arl_T SplittedRow
 #define Hotl_Arl_T_Clean arlfn(SplittedCell,clean)
-#include <arl.h>
+#include <hotl/arl.h>
 typedef ArlOf(SplittedRow) SplittedTable;
 
 
@@ -1579,7 +1579,7 @@ typedef ArlOf(SplittedRow) SplittedTable;
 
 typedef struct  { size_t w,ix,splits; } ColWidth;
 #define Hotl_Arl_T ColWidth
-#include <arl.h>
+#include <hotl/arl.h>
 static int colwidth_cmp(const void* a, const void* b) {
 #define splitted_col_width__(C) _Generic((C),\
         ColWidth*: (C)->w / (1+(C)->splits), const ColWidth*: (C)->w / (1+(C)->splits))

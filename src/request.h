@@ -71,7 +71,7 @@ StrView request_actual_url_strview(Request r[_1_]);
 StrView request_cache_path(Request r[_1_]);
 #define Hotl_Arl_T Request
 #define Hotl_Arl_T_Clean request_clean
-#include <arl.h>
+#include <hotl/arl.h>
 
 Err request_to_file(Request r[_1_], UrlClient url_client[_1_], FILE* fp);
 Err request_query_append_key_value(Request r[_1_], const char*k, size_t klen, const char* v, size_t vlen);

@@ -42,15 +42,15 @@ static inline void curl_ptr_clean(CurlPtr* p) {
 }
 #define Hotl_Arl_T CurlPtr
 #define Hotl_Arl_T_Clean curl_ptr_clean
-#include <arl.h>
+#include <hotl/arl.h>
 
 #define Hotl_Arl_T CurlMultiSgPtr
-#include <arl.h>
+#include <hotl/arl.h>
 
 static inline void curlu_ptr_clean(CurlUrlPtr* p) { curl_url_cleanup((void*)*p); }
 #define Hotl_Arl_T CurlUrlPtr
 #define Hotl_Arl_T_Clean curlu_ptr_clean
-#include <arl.h>
+#include <hotl/arl.h>
 
 
 typedef curl_off_t w_curl_off_t;

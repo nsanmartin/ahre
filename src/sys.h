@@ -25,7 +25,7 @@ along with ahre; see the file LICENSE or see
 
 typedef struct { FILE* ptr; } FilePtr;
 #define Hotl_Arl_T FilePtr
-#include <arl.h>
+#include <hotl/arl.h>
 
 Err resolve_path(const char *path, bool* file_exists, Str out[_1_]);
 

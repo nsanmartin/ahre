@@ -2015,7 +2015,7 @@ static const JSCFunctionListEntry performance_fn_list[] = {
 #define Hotl_Pair_T2_Clean str_clean
 #define Hotl_Pair_T1_Cpy   str_append
 #define Hotl_Pair_T2_Cpy   str_append
-#include <pair.h>
+#include <hotl/pair.h>
 
 typedef PairOf(Str,Str) UrlParam;
 static int url_param_cmp(const void* X, const void* Y){
@@ -2034,7 +2034,7 @@ static int url_param_copy(UrlParam x[_1_], const UrlParam y[_1_]) {
 #define Hotl_Arl_T_Cpy url_param_copy
 #define Hotl_Arl_T_Cmp url_param_cmp
 #define Hotl_Arl_T_Clean pairfn(Str,Str,clean)
-#include <arl.h>
+#include <hotl/arl.h>
 
 typedef ArlOf(UrlParam) URLSearchParams;
 

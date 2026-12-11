@@ -29,18 +29,18 @@ typedef struct { lxb_dom_text_t* ptr; }      DomText;
 typedef struct { lxb_dom_attr_t* ptr; }      DomAttr;
 
 #define Hotl_Arl_T DomNode
-#include <arl.h>
+#include <hotl/arl.h>
 
 #define Hotl_LipMap_KT DomNodePtr
 #define Hotl_LipMap_VT bool
-#include <lipmap.h>
+#include <hotl/lipmap.h>
 
 #define Hotl_LipMap_KT        StrView
 #define Hotl_LipMap_KT_Cmp    strview_strview_cmp
 #define Hotl_LipMap_VT        ArlOf(DomNode)
 #define Hotl_LipMap_VT_Clean  arlfn(DomNode,clean)
 #define Hotl_LipMap_K_Hash(S) hotl_djb2_k33((char*)items__(S),len__(S))
-#include <lipmap.h>
+#include <hotl/lipmap.h>
 
 
 /* DOM */

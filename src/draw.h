@@ -27,7 +27,7 @@ along with ahre; see the file LICENSE or see
 #include "utils.h"
 
 #define Hotl_Arl_T EscCode
-#include <arl.h>
+#include <hotl/arl.h>
 
 
 typedef struct {

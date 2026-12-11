@@ -37,13 +37,13 @@ typedef enum {
 } TextMod;
 
 #define Hotl_Arl_T TextMod
-#include <arl.h>
+#include <hotl/arl.h>
 typedef struct { size_t offset; TextMod tmod; } ModAt;
 
 #define Hotl_Arl_T ModAt
 //static inline void mods_at_clean(ModAt* ma) { arlfn(TextMod,clean)(&ma->mods); }
 //#define TClean mods_at_clean
-#include <arl.h>
+#include <hotl/arl.h>
 typedef ArlOf(ModAt) TextBufMods;
 
 

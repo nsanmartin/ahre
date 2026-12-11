@@ -52,7 +52,7 @@ typedef ArlOf(DomNode)* nodeCollectionCallback (HtmlDoc h[_1_]);
 
 #define Hotl_LipMap_KT CurlPtr
 #define Hotl_LipMap_VT Str
-#include "lipmap.h"
+#include <hotl/lipmap.h>
 
 /* internal linkage */
 

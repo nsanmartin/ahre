@@ -8,13 +8,14 @@
 include ../src/Makefile
 
 AHRE_UTESTS=$(REPO_DIR)/utests
-SANITIZE_FLAGS:= -fsanitize=leak,address,undefined,null,bounds,pointer-overflow
+SANITIZE_FLAGS:= -fsanitize=leak,undefined,null,bounds,pointer-overflow,address
+# ,address # raises strinop-overflow false positive in gcc
 
 run_tests: run_test_ed_write run_test_range run_test_buf run_test_error run_test_iconv \
 	run_test_url run_test_cmd-params run_test_user-input run_test_reditline \
 	run_test_htmldoc run_test_str run_test_utils run_test_tab-node run_test_tabs
 
-all_tests: test_ed_write test_range test_buf test_error test_iconv test_url \
+tests: test_ed_write test_range test_buf test_error test_iconv test_url \
 	test_cmd-params test_user-input test_reditline test_htmldoc test_str test_utils \
 	test_tab-node test_tabs
 

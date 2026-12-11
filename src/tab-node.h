@@ -40,11 +40,11 @@ void tab_node_cleanup(TabNode n[_1_]);
 
 #define Hotl_Arl_T TabNode
 #define Hotl_Arl_T_Clean tab_node_cleanup
-#include <arl.h>
+#include <hotl/arl.h>
 
 typedef TabNode* TabNodePtr;
 #define Hotl_Arl_T TabNodePtr
-#include <arl.h>
+#include <hotl/arl.h>
 
 Err arl_of_tab_node_append(ArlOf(TabNode)* list, TabNode tn[_1_]);
 

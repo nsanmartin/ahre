@@ -41,7 +41,7 @@ along with ahre; see the file LICENSE or see
 #include "error.h"
 
 #define Hotl_Buf_T char
-#include <buf.h>
+#include <hotl/buf.h>
 
 typedef BufOf(char) Str;
 typedef Str* StrPtr;
@@ -55,16 +55,16 @@ static inline int str_cmp(const void* xp, const void* yp) {
 #define Hotl_Arl_T Str
 #define Hotl_Arl_T_Clean buffn(char,clean)
 #define Hotl_Arl_T_Cmp str_cmp
-#include <arl.h>
+#include <hotl/arl.h>
 
 
 #define Hotl_Arl_T char
-#include <arl.h>
+#include <hotl/arl.h>
 
 
 #define Hotl_Arl_T ArlOf(Str)
 #define Hotl_Arl_T_Clean arlfn(Str,clean)
-#include <arl.h>
+#include <hotl/arl.h>
 
 
 typedef struct {
@@ -73,7 +73,7 @@ typedef struct {
 } StrView;
 
 #define Hotl_Arl_T StrView
-#include <arl.h>
+#include <hotl/arl.h>
 
 typedef StrView (*StrViewProvider)(void);
 
