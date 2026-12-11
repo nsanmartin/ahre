@@ -15,7 +15,6 @@ REPO_DIR = ..
 # -fcf-protection=full -- not suported in rpi
 
 AHRE_CFLAGS ?= -O2  \
-	-D_FORTIFY_SOURCE=3 \
 	-Wall \
 	-Wcast-align \
 	-Wconversion \
@@ -23,28 +22,36 @@ AHRE_CFLAGS ?= -O2  \
 	-Wextra \
 	-Wformat=2 \
 	-Winit-self \
-	-Wl,-z,noexecstack \
-	-Wl,-z,now \
-	-Wl,-z,relro \
 	-Wmissing-prototypes \
 	-Wnull-dereference \
 	-Wold-style-definition \
 	-Wshadow \
-	-Wtrampolines \
 	-Wuninitialized \
 	-Wunused-function \
 	-Wunused-label \
 	-Wunused-result \
 	-Wunused-value \
 	-Wunused-variable \
-	-fPIE -pie \
+	-fPIE \
 	-fstack-clash-protection \
 	-fstack-protector-strong \
 	-ftrivial-auto-var-init=zero \
-	-pedantic  
+	-pedantic
 
 
-AHRE_CFLAGS += $(CFLAGS)
+AHRE_CFLAGS  += $(CFLAGS)
+AHRE_LDFLAGS += $(LDFLAGS)
+
+ifneq ($(findstring clang,$(CC)),)
+    AHRE_CFLAGS  += -D_FORTIFY_SOURCE=3
+	AHRE_LDFLAGS += -Wl,-z,noexecstack -Wl,-z,now -Wl,-z,relro -pie
+else ifneq ($(filter cc gcc,$(notdir $(CC))),)
+    AHRE_CFLAGS +=-Wtrampolines -D_FORTIFY_SOURCE=3
+	AHRE_LDFLAGS += -Wl,-z,noexecstack -Wl,-z,now -Wl,-z,relro -pie
+else ifneq ($(findstring tcc,$(CC)),)
+    AHRE_CFLAGS +=-DAHRE_REGEX_DISABLED
+endif
+
 
 AHRE_CFLAGS += $(shell pkg-config --cflags libcurl)
 AHRE_CFLAGS += $(shell pkg-config --cflags lexbor)
@@ -72,7 +79,6 @@ ifdef AHRE_QUICKJS_DISABLED
 ###########################
 
 AHRE_CFLAGS += -DAHRE_QUICKJS_DISABLED
-AHRE_LDFLAGS = $(LDFLAGS)
 AHRE_LDLIBS  = $(LDLIBS)
 
 ###########################
@@ -86,7 +92,7 @@ QUICKJS_DIR   = $(REPO_DIR)/quickjs
 QUICKJS_BUILD = $(QUICKJS_DIR)/build
 QUICKJS_LIB   = $(QUICKJS_BUILD)/libqjs.a
 AHRE_CFLAGS  += -I$(QUICKJS_DIR)
-AHRE_LDFLAGS += -L$(QUICKJS_BUILD)
+AHRE_LDFLAGS += $(LDFLAGS) -L$(QUICKJS_BUILD)
 AHRE_LDLIBS  += -lqjs $(LDLIBS)
 AHRE_DEPS	 += $(QUICKJS_LIB)
 
