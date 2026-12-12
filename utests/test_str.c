@@ -19,7 +19,6 @@ along with ahre; see the file LICENSE or see
 #include <utests.h>
 
 #include "../src/str.h"
-#include "../src/str.c"
 
 
 static int
@@ -48,13 +47,18 @@ test_mem_cmp_equal_content(void) {
     utest_assert(mem_cmp("", 0, "", 0) == 0, fail);
 
     /* case-insensitive (strncasecmp semantics) */
-    utest_assert(mem_cmp("HELLO", 5, "hello", 5) == 0, fail);
-    utest_assert(mem_cmp("HeLLo", 5, "hEllO", 5) == 0, fail);
-    utest_assert(mem_cmp("A", 1, "a", 1) == 0, fail);
+    utest_assert(mem_cmp("HELLO", 5, "hello", 5) < 0, fail);
+    utest_assert(mem_cmp("HeLLo", 5, "hEllO", 5) < 0, fail);
+    utest_assert(mem_cmp("A", 1, "a", 1) < 0, fail);
+    utest_assert(mem_cmp_case("HELLO", 5, "hello", 5) == 0, fail);
+    utest_assert(mem_cmp_case("HeLLo", 5, "hEllO", 5) == 0, fail);
+    utest_assert(mem_cmp_case("A", 1, "a", 1) == 0, fail);
 
     /* case-insensitive prefix, different lengths */
-    utest_assert(mem_cmp("ABCD", 4, "abc", 3) == 1, fail);
-    utest_assert(mem_cmp("abc", 3, "ABCD", 4) == -1, fail);
+    utest_assert(mem_cmp("ABCD", 4, "abc", 3) < 0, fail);
+    utest_assert(mem_cmp("abc", 3, "ABCD", 4) > 0, fail);
+    utest_assert(mem_cmp_case("ABCD", 4, "abc", 3) > 0, fail);
+    utest_assert(mem_cmp_case("abc", 3, "ABCD", 4) < 0, fail);
 
     return 0;
 fail:
@@ -72,7 +76,8 @@ test_mem_cmp_same_length_diff_content(void) {
     /* first is lexicographically larger */
     utest_assert(mem_cmp("abd", 3, "abc", 3) > 0, fail);
     utest_assert(mem_cmp("xbc", 3, "abc", 3) > 0, fail);
-    utest_assert(mem_cmp("ABD", 3, "abc", 3) > 0, fail);
+    utest_assert(mem_cmp("ABD", 3, "abc", 3) < 0, fail);
+    utest_assert(mem_cmp_case("ABD", 3, "abc", 3) > 0, fail);
 
     /* single differing byte at the tail */
     utest_assert(mem_cmp("abcd", 4, "abce", 4) < 0, fail);
@@ -89,12 +94,14 @@ test_mem_cmp_different_lengths(void) {
     /* case-insensitive prefix matches; first longer -> exactly 1 */
     utest_assert(mem_cmp("abcd", 4, "abc", 3) == 1, fail);
     utest_assert(mem_cmp("abcdef", 6, "abc", 3) == 1, fail);
-    utest_assert(mem_cmp("ABC", 3, "ab", 2) == 1, fail);
+    utest_assert(mem_cmp("ABC", 3, "ab", 2) < 0, fail);
+    utest_assert(mem_cmp_case("ABC", 3, "ab", 2) > 0, fail);
 
     /* prefix matches; first shorter -> exactly -1 */
     utest_assert(mem_cmp("abc", 3, "abcd", 4) == -1, fail);
     utest_assert(mem_cmp("abc", 3, "abcdef", 6) == -1, fail);
-    utest_assert(mem_cmp("ab", 2, "ABC", 3) == -1, fail);
+    utest_assert(mem_cmp("ab", 2, "ABC", 3) > 0, fail);
+    utest_assert(mem_cmp_case("ab", 2, "ABC", 3) < 0, fail);
 
     /* empty vs non-empty */
     utest_assert(mem_cmp("", 0, "a", 1) == -1, fail);
@@ -145,6 +152,51 @@ fail:
 }
 
 
+static int
+test_str_cmp_0(void) {
+    Str* s = NULL;
+    Str* t = NULL;
+
+    utest_assert(str_cmp(s, t) == 0, fail);
+
+    s = &(Str){.items="", .len=0};
+    utest_assert(str_cmp(s, t) == 0, fail);
+
+    t = &(Str){.items="", .len=0};
+    utest_assert(str_cmp(s, t) == 0, fail);
+
+    s = NULL;
+    utest_assert(str_cmp(s, t) == 0, fail);
+
+    t = &(Str){.items="foo", .len=3};
+    utest_assert(str_cmp(s, t) < 0, fail);
+
+    s = &(Str){.items="bar", .len=3};
+    utest_assert(str_cmp(s, t) < 0, fail);
+
+    t = &(Str){.items="a", .len=1};
+    utest_assert(str_cmp(s, t) > 0, fail);
+
+    return 0;
+fail:
+    return 1;
+}
+
+
+static int
+test_djb2_k33_case(void) {
+    utest_assert(djb2_k33_case("DIV", 3) == djb2_k33_case("div", 3), fail);
+    utest_assert(djb2_k33_case("DiV", 3) == djb2_k33_case("dIv", 3), fail);
+    utest_assert(djb2_k33_case("a",   1) == djb2_k33_case("A",   1), fail);
+    /* a fresh equivalent key must land in the same bucket */
+    utest_assert((djb2_k33_case("SECTION", 7) % 64) ==
+                 (djb2_k33_case("section", 7) % 64), fail);
+    return 0;
+fail:
+    return 1;
+}
+
+
 int main(void) {
     print_running_test(__FILE__);
     int errors
@@ -153,6 +205,8 @@ int main(void) {
         + test_mem_cmp_same_length_diff_content()
         + test_mem_cmp_different_lengths()
         + test_mem_cmp_antisymmetry()
+        + test_str_cmp_0()
+        + test_djb2_k33_case()
         ;
     print_test_result(errors);
 }

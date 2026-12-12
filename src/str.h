@@ -46,11 +46,24 @@ along with ahre; see the file LICENSE or see
 typedef BufOf(char) Str;
 typedef Str* StrPtr;
 
-static inline int str_cmp(const void* xp, const void* yp) {
-    const Str* x = xp;
-    const Str* y = yp;
-    size_t max = (x->len > y->len) ? x->len : y->len;
-    return strncmp(x->items, y->items, max);
+size_t djb2_k33_case(const char* str, size_t len);
+
+int mem_cmp(const char* m1, size_t l1, const char* m2, size_t l2);
+int mem_cmp_case(const char* m1, size_t l1, const char* m2, size_t l2);
+
+static inline int str_cmp(const Str* x, const Str* y) {
+    if (x == y) return 0;
+    if (x == NULL || y == NULL) {
+        if (x) {
+            if (!x->items || !x->len) return 0;
+            return 1;
+        }
+        if (y) {
+            if (!y->items || !y->len) return 0;
+            return -1;
+        }
+    }
+    return mem_cmp(x->items, x->len, y->items, y->len);
 }
 #define Hotl_Arl_T Str
 #define Hotl_Arl_T_Clean buffn(char,clean)
@@ -215,6 +228,7 @@ bool str_append_strview_2_(Str s[_1__], const StrView t, const StrView u);
     ? err_fmt("error: str_append_z failure ("__FILE__":%d)", __LINE__) : Ok))
 
 int strview_strview_cmp (StrView* s, StrView* t);
+int strview_strview_cmp_case (StrView* s, StrView* t);
 bool strview_strview_eq (StrView s, StrView t);
 #define str_eq(S, T) strview_strview_eq (sv(S), sv(T))
 bool strview_strview_eq_case (StrView s, StrView t);

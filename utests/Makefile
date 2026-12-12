@@ -188,7 +188,7 @@ test_htmldoc: $(AHRE_UTESTS)/test_htmldoc.c \
 
 
 test_str:$(AHRE_UTESTS)/test_str.c \
-	$(AHRE_BUILD)/error.o $(AHRE_BUILD)/sys.o $(AHRE_BUILD)/utils.o
+	$(AHRE_BUILD)/error.o $(AHRE_BUILD)/sys.o $(AHRE_BUILD)/utils.o $(AHRE_BUILD)/str.o
 	$(CC) $(AHRE_CFLAGS) $(SANITIZE_FLAGS) $(AHRE_INCLUDE) -I. -I$(AHRE_UTESTS) \
 		-o $(AHRE_BUILD)/$@ $^ 
 

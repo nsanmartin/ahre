@@ -86,9 +86,21 @@ int memstr_cmp(const char* mem, size_t len, const char* cstr) {
 }
 
 
-//TODO0!: unittest
-static int
+int
 mem_cmp(const char* m1, size_t l1, const char* m2, size_t l2) { 
+    if (m1 == m2) return 0;
+    if (!m1) return -1;
+    if (!m2) return 1;
+    if (l1 == l2) return strncmp(m1, m2, l1);
+
+    const size_t minlen = l1 < l2 ? l1 : l2;
+    const int subcmp = strncmp(m1, m2, minlen);
+    if (subcmp) return subcmp;
+    return (l1 > l2) ? 1 : -1;
+}
+
+int
+mem_cmp_case(const char* m1, size_t l1, const char* m2, size_t l2) { 
     if (m1 == m2) return 0;
     if (!m1) return -1;
     if (!m2) return 1;
@@ -570,6 +582,7 @@ str_append_flip(const char* mem, size_t size, size_t nmemb, Str out[_1_]) {
 }
 
 int strview_strview_cmp (StrView* s, StrView* t) { return mem_cmp(s->items, s->len, t->items, t->len); }
+int strview_strview_cmp_case (StrView* s, StrView* t) { return mem_cmp_case(s->items, s->len, t->items, t->len); }
 bool strview_strview_eq (StrView s, StrView t) { return mem_eq(s.items, s.len, t.items, t.len); }
 bool strview_strview_eq_case (StrView s, StrView t) { return mem_eq_case(s.items, s.len, t.items, t.len); }
 
@@ -794,6 +807,15 @@ str_match_last(Str s[_1__], char c) {
     return len__(s) && items__(s)[len__(s)-1] == c;
 }
 
+/* Case-insensitive hotl_djb2_k33.  */
+size_t
+djb2_k33_case(const char* str, size_t len) {
+    size_t hash = 5381;
+    for (size_t i = 0; i < len; ++i)
+        hash = ((hash << 5) + hash) /* hash * 33 */
+             + (size_t)tolower((unsigned char)str[i]);
+    return hash;
+}
 
 /* testing */
 #ifdef TESTING_FAILURES

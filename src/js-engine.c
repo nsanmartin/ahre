@@ -2081,8 +2081,18 @@ static js_fn__(url_search_params_append) {
 static void
 url_search_params_delete_impl(URLSearchParams data[_1_], StrView name)
 {
-    arlfn(UrlParam,remove)(data, &(UrlParam){.fst=_str_from_view_(name)});
+    size_t i = len__(data);
+    if (!i) return;
+    while ( 1 ) {
+        UrlParam* p = arlfn(UrlParam,at)(data,--i);
+        if (!p) return;
+        if (str_eq(sv(p->fst), name)) 
+            arlfn(UrlParam,remove_at)(data, i);
+
+        if (!i) return;
+    }
 }
+
 
 static js_fn__(url_search_params_delete) {
     if (argc < 1) return JS_ThrowTypeError(ctx, "delete requires name");
@@ -2158,7 +2168,7 @@ static js_fn__(url_search_params_has)
 
     bool it_has = false;
     foreach__(UrlParam,data,it)
-        if (str_eq_case(it->fst, sv(name,name_len))) { it_has = true; goto Clean; }
+        if (str_eq(it->fst, sv(name,name_len))) { it_has = true; goto Clean; }
 Clean:
     JS_FreeCString(ctx, name);
     return JS_NewBool(ctx, it_has);
@@ -2205,16 +2215,6 @@ static js_get__(url_search_params_size)
     if (err) return JS_ThrowTypeError(ctx, "%s", err);
     return JS_NewInt32(ctx, res);
 }
-/* static void url_search_params_get_all(URLSearchParams *data, StrView name, ArlOf(Str) *out) */
-/* { */
-/*     for (size_t i = 0; i < arl_len(&data->names); i++) { */
-/*         if (str_eq_view(&data->names.items[i], name)) { */
-/*             Str copy; */
-/*             str_init_from_view(&copy, str_view(&data->values.items[i])); */
-/*             arl_append(out, copy); */
-/*         } */
-/*     } */
-/* } */
 
 static Err
 url_search_params_parse_string(URLSearchParams p[_1_], StrView s) {

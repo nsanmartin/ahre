@@ -36,10 +36,10 @@ typedef struct { lxb_dom_attr_t* ptr; }      DomAttr;
 #include <hotl/lipmap.h>
 
 #define Hotl_LipMap_KT        StrView
-#define Hotl_LipMap_KT_Cmp    strview_strview_cmp
+#define Hotl_LipMap_KT_Cmp    strview_strview_cmp_case
 #define Hotl_LipMap_VT        ArlOf(DomNode)
 #define Hotl_LipMap_VT_Clean  arlfn(DomNode,clean)
-#define Hotl_LipMap_K_Hash(S) hotl_djb2_k33((char*)items__(S),len__(S))
+#define Hotl_LipMap_K_Hash(S) djb2_k33_case((char*)items__(S),len__(S))
 #include <hotl/lipmap.h>
 
 
