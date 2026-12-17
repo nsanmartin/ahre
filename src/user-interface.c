@@ -838,10 +838,16 @@ Err process_line_vi_mode(Session* s, UserLine line[_1_], CmdOut cout[_1_]) {
 #include <sys/ioctl.h>
 
 Err ui_get_win_size(size_t nrows[_1_], size_t ncols[_1_]) {
+    *nrows = 24;
+    *ncols = 80;
     struct winsize w;
-    if (-1 == ioctl(STDOUT_FILENO, TIOCGWINSZ, &w))
-        return err_fmt("error: ioctl failure: %s", strerror(errno));
-    *nrows = w.ws_row;
-    *ncols = w.ws_col;
+    const int rv = ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+    const int ioctl_errno = errno;
+    if (rv < 0) {
+        if (ioctl_errno != ENOTTY) return err_fmt("error: ioctl failure: %s", strerror(ioctl_errno));
+    } else if ( w.ws_row != 0 &&  w.ws_col != 0) {
+        *nrows = w.ws_row;
+        *ncols = w.ws_col;
+    }
     return Ok;
 }
