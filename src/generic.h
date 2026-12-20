@@ -32,9 +32,16 @@ along with ahre; see the file LICENSE or see
 
 
 #define typeof_is_unsigned__(X) _Generic((X),\
-    int     : false,\
-    size_t  : true,\
-    unsigned: true\
+    char:                   false,\
+    int:                    false,\
+    short int:              false,\
+    long int:               false,\
+    long long int:          false,\
+    unsigned char:          true,\
+    unsigned short int:     true,\
+    unsigned int:           true,\
+    unsigned long int:      true,\
+    unsigned long long int: true\
 )
 
 #include <stddef.h>

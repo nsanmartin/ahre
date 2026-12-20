@@ -47,7 +47,7 @@ dom_node_range_to_request_get_arl(
     for_range(range, i) {
         Request*r ;
         DomNode* nodeptr = arlfn(DomNode, at)(ns, i);
-        if (!nodeptr) return err_fmt("error: unexpected invalid index (%ld) for node list", i);
+        if (!nodeptr) return err_fmt("error: unexpected invalid index (%zu) for node list", i);
 
         StrView url = dom_node_attr_value(*nodeptr, url_attr);
 

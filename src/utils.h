@@ -68,47 +68,15 @@ Err size_t_add_int(size_t s, int i, size_t out[_1_], Err msg);
 
 #define cast__(T) (T)
 
-#define typeof_max__(X) _Generic((X),\
-    int     : INT_MAX,\
-    size_t  : SIZE_MAX,\
-    unsigned: UINT_MAX\
-)
-
-
-#define _less_than_(AType, A, BType, B) \
-    (  (typeof_max__(A) >= typeof_max__(B) && (A < (AType)B)) \
-    || (typeof_max__(A) <  typeof_max__(B) && ((BType)A < (AType)B)) )
-
-
-#define _less_than_eq_(AType, A, BType, B) \
-    (  (typeof_max__(A) >= typeof_max__(B) && (A <= (AType)B)) \
-    || (typeof_max__(A) <  typeof_max__(B) && ((BType)A <= (AType)B)) )
-
-
-static inline bool _size_t_lt_int_(size_t s, int i) {
-    return i > 0 && _less_than_(size_t, s, int, i);
-}
-
 static inline bool size_t_le_int(size_t s, int i) {
-    return i > 0 && _less_than_eq_(size_t, s, int, i);
+    if (i < 0) return false;
+    return cast__(uintmax_t)s <= cast__(uintmax_t)i;
 }
 
-#define lt__(A,B) \
-    _Generic((A),\
-            size_t:_Generic((B),\
-                int: _size_t_lt_int_ \
-                )\
-            )(A,B)
 
 #define size_t_le(A,B) _Generic((B),\
     int: size_t_le_int \
 )(A,B)
-
-
-#define abs_int__(I) (1+(int)(1+I))
-
-
-
 
 
 #define skip__(X)
