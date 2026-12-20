@@ -60,8 +60,8 @@ static JSClassID URLSearchParams_class_id = 0;
 
 // TODO0: make timeout time configurable
 static int
-qjs_interrupt_handler(JSRuntime *rt, void *opaque) {
-    (void)rt;
+qjs_interrupt_handler(JSContext *ctx, void *opaque) {
+    (void)ctx;
     struct timespec* start = (struct timespec*)opaque;
 	if (!start) return 0;
 
