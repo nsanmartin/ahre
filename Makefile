@@ -29,6 +29,11 @@ run_tests:
 	$(MAKE) -C utests run_tests
 
 
+check:
+	$(MAKE) -C hotl/tests utests
+	$(MAKE) -C utests run_tests
+
+
 debug:
 	$(MAKE) -C src -f Makefile.debug
 
