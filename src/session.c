@@ -148,10 +148,11 @@ static Err session_write_fetch_history(Session s[_1_]) {
     try(session_fetch_history_fname_append(s, &fetch_history_fname));
 
     if (-1 != (fd = open(fetch_history_fname.items, O_WRONLY | O_CREAT | O_EXCL, 0666))) {
-        ssize_t nbytes = write(fd, FETCH_HISTORY_HEADER, lit_len__(FETCH_HISTORY_HEADER)) == -1;
+        ssize_t nbytes = write(fd, FETCH_HISTORY_HEADER, lit_len__(FETCH_HISTORY_HEADER));
+        const int write_errno = errno;
         close(fd);
         if(nbytes == -1) {
-            e=err_fmt("error: could not write fetch history header: %s", strerror(errno));
+            e=err_fmt("error: could not write fetch history header: %s", strerror(write_errno));
             goto Clean;
         }
     } else if (errno == ENOENT) {
@@ -171,7 +172,7 @@ static Err session_write_fetch_history(Session s[_1_]) {
 Clean:
     str_clean(&fetch_history_fname);
     file_close(fp);
-    return Ok;
+    return e;
 }
 
 
@@ -198,14 +199,15 @@ Err session_write_input_history(Session s[_1_]) {
 Clean:
     file_close(fp);
     str_clean(&input_history_fname);
-    return Ok;
+    return e;
 }
 
 
 Err session_close(Session s[_1_]) {
     SessionConf* sconf = session_conf(s);
-    if (sconf->input_history_fname.len) session_write_input_history(s);
-    if (sconf->fetch_history_fname.len) session_write_fetch_history(s);
+    if (!session_conf_save_history(sconf)) return Ok;
+    if (sconf->input_history_fname.len) try(session_write_input_history(s));
+    if (sconf->fetch_history_fname.len) try(session_write_fetch_history(s));
     return Ok;
 }
 

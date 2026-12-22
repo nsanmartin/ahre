@@ -165,6 +165,10 @@ static inline Err session_consume_line(Session s[_1_], UserLine userln[_1_], Cmd
     Err err = session_ui(s)->process_line(s, userln, cout);
     if (user_line_is_exhausted(userln))
         user_line_cleanup(userln);
+
+    if (!session_conf_save_history(session_conf(s))) {
+        arlfn(FetchHistoryEntry,reset)(session_fetch_history(s));
+    }
     return err;
 }
 

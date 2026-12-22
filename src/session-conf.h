@@ -26,7 +26,8 @@ along with ahre; see the file LICENSE or see
 #define SESSION_CONF_FLAG_QUIT       0x1u
 #define SESSION_CONF_FLAG_MONOCHROME 0x2u
 #define SESSION_CONF_FLAG_JS         0x4u
-#define SESSION_CONF_SHOW_FORM_JS    0x8u
+#define SESSION_CONF_FLAG_SHOW_FORM_JS    0x8u
+#define SESSION_CONF_FLAG_SAVE_HISTORY    0x10u
 
 typedef struct {
     UserInterface ui;
@@ -52,21 +53,29 @@ session_conf_monochrome(SessionConf sc[_1_]) {return sc->flags & SESSION_CONF_FL
 static inline bool
 session_conf_js(SessionConf sc[_1_]) {return sc->flags & SESSION_CONF_FLAG_JS;}
 
-static inline bool session_conf_show_forms(SessionConf sc[_1_]) {
-    return sc->flags & SESSION_CONF_SHOW_FORM_JS;
-}
+static inline bool
+session_conf_show_forms(SessionConf sc[_1_]) { return sc->flags & SESSION_CONF_FLAG_SHOW_FORM_JS; }
+
+static inline bool
+session_conf_save_history(SessionConf sc[_1_]) { return sc->flags & SESSION_CONF_FLAG_SAVE_HISTORY; }
 
 
 static inline void session_conf_show_forms_set(SessionConf sc[_1_], bool value) {
-    set_flag(&sc->flags, SESSION_CONF_SHOW_FORM_JS, value);
+    set_flag(&sc->flags, SESSION_CONF_FLAG_SHOW_FORM_JS, value);
 }
 
 static inline void session_conf_monochrome_set(SessionConf sc[_1_], bool value) {
     set_flag(&sc->flags, SESSION_CONF_FLAG_MONOCHROME, value);
 }
+
 static inline void session_conf_js_set(SessionConf sc[_1_], bool value) {
     set_flag(&sc->flags, SESSION_CONF_FLAG_JS, value);
 }
+
+static inline void session_conf_save_history_set(SessionConf sc[_1_], bool value) {
+    set_flag(&sc->flags, SESSION_CONF_FLAG_SAVE_HISTORY, value);
+}
+
 static inline size_t* session_conf_nrows(SessionConf sc[_1_]) { return &sc->nrows; }
 static inline size_t* session_conf_ncols(SessionConf sc[_1_]) { return &sc->ncols; }
 

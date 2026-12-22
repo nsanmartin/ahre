@@ -112,6 +112,10 @@ static Err _session_conf_from_options_(int argc, char* argv[], CliParams cparams
                     if (short_opt[1]) return err_fmt("unrecognized short option opt in '%s'", arg);
                     session_conf_monochrome_set(sconf, true);
                     break;
+                case 's': //save_history
+                    if (short_opt[1]) return err_fmt("unrecognized short option opt in '%s'", arg);
+                    session_conf_save_history_set(sconf, true);
+                    break;
                 case 'v': *cparams_version(cparams) = true; break;
                 default:
                     return err_fmt("unrecognized short option '%s'", short_opt);
@@ -140,6 +144,7 @@ static Err _session_conf_from_options_(int argc, char* argv[], CliParams cparams
         }
         else if (!strcmp("js", long_opt)) session_conf_js_set(sconf, true);
         else if (!strcmp("monochrome", long_opt)) session_conf_monochrome_set(sconf, true);
+        else if (!strcmp("save-history", long_opt)) session_conf_save_history_set(sconf, true);
         else if (!strcmp("version", long_opt)) *cparams_version(cparams) = true;
         else return err_fmt("unrecognized long option '%s'", long_opt);
     }

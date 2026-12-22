@@ -814,8 +814,8 @@ Err process_line(Session session[_1_], UserLine line[_1_], CmdOut cout[_1_]) {
 
 Err process_line_line_mode(Session* s, UserLine line[_1_], CmdOut cout[_1_]) {
     if (!s) return "error: no session :./";
+    size_t logged_fetch_history = len__(session_fetch_history(s));
     try (process_line(s, line, cout));
-    static size_t logged_fetch_history = 0;
 
     FetchHistoryEntry* last_entry = NULL;
     while ((last_entry = arlfn(FetchHistoryEntry,at)(session_fetch_history(s), logged_fetch_history))) {
@@ -827,6 +827,7 @@ Err process_line_line_mode(Session* s, UserLine line[_1_], CmdOut cout[_1_]) {
         } else try(cmd_out_std_append(cout, sv("\n")));
 
     }
+
     return Ok;
 }
 
