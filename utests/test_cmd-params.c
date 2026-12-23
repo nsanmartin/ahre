@@ -50,5 +50,5 @@ int main(void) {
     int errors
         = test_cmd_match_prefix()
         ;
-    print_test_result(errors);
+    check_result(errors);
 }

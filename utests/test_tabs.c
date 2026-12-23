@@ -137,5 +137,5 @@ int main(void) {
         + test_tablist_current_node_ix_empty_tabs()
         + test_tablist_current_node_ix_child()
         ;
-    print_test_result(errors);
+    check_result(errors);
 }

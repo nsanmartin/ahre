@@ -521,6 +521,6 @@ int main(void) {
         + test_user_line_pop_strview()
         + test_user_line_pop_last_strview()
         ;
-    print_test_result(errors);
+    check_result(errors);
 }
 

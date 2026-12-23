@@ -208,5 +208,5 @@ int main(void) {
         + test_str_cmp_0()
         + test_djb2_k33_case()
         ;
-    print_test_result(errors);
+    check_result(errors);
 }

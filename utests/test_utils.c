@@ -173,5 +173,5 @@ main(void) {
         + test_parse_uintmax_rejects_negative_with_leading_space()
         + test_parse_uchar_or_throw()
         ;
-    print_test_result(errors);
+    check_result(errors);
 }

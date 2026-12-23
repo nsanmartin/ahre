@@ -54,9 +54,14 @@ Tag: \
 #define print_running_test(TestFname) do{\
     printf("Running %s... ", TestFname); fflush(stdout); }while(0)
 
-#define print_test_result(ErrorCount) do{\
-    if (ErrorCount) fprintf(stderr, " %s%d errors%s\n",  RED, ErrorCount, RESET); \
-    else printf("%stests passed%s\n", GREEN, RESET); \
+#define check_result(ErrorCount) do{\
+    if (ErrorCount) { \
+        fprintf(stderr, " %s%d errors%s\n",  RED, ErrorCount, RESET); \
+        return EXIT_FAILURE; \
+    } else { \
+        printf("%stests passed%s\n", GREEN, RESET); \
+        return EXIT_SUCCESS; \
+    }\
 }while(0)
 
 #define utest_ignore_params_0()

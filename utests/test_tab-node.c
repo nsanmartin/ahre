@@ -114,5 +114,5 @@ main(void) {
         + test_set_as_current_does_not_corrupt_on_invalid_parent_link()
         + test_current_node_ix_handles_node_with_null_childs()
         ;
-    print_test_result(errors);
+    check_result(errors);
 }

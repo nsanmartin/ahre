@@ -254,5 +254,5 @@ int main(void) {
         = test_curl_url_to_filename_append_0()
         + test_curl_url_to_filename_append()
         + test__append_fopen();
-    print_test_result(errors);
+    check_result(errors);
 }

@@ -101,5 +101,5 @@ int main(void) {
         + test_2()
         + test_3()
         ;
-    print_test_result(errors);
+    check_result(errors);
 }

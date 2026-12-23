@@ -153,5 +153,5 @@ int main(void) {
         + test_1_fit_lines()
         + test_2_fit_lines_mods()
         ;
-    print_test_result(errors);
+    check_result(errors);
 }

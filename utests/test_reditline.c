@@ -186,5 +186,5 @@ int main(void) {
                + test_rl_delete_char_forward()
                + test_rl_move_cursor()
                ;
-    print_test_result(errors);
+    check_result(errors);
 }

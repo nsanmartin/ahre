@@ -261,6 +261,5 @@ int main(void) {
         + test_htmldoc_scripts_range_from_parsed_range_impl_bounds_and_overflow()
         + test_htmldoc_scripts_range_from_parsed_range_impl_valid_and_deltas()
         ;
-    print_test_result(errors);
-    return errors ? 1 : 0;
+    check_result(errors);
 }

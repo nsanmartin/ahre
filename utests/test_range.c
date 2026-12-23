@@ -148,5 +148,5 @@ fail:
 int main(void) {
     print_running_test(__FILE__);
     int errors = test_1();
-    print_test_result(errors);
+    check_result(errors);
 }

@@ -437,5 +437,5 @@ int main(void) {
     int errors = test_0()
         + test_1()
         ;
-    print_test_result(errors);
+    check_result(errors);
 }
