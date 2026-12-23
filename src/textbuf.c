@@ -250,7 +250,7 @@ Err textbuf_append_line_indexes(TextBuf tb[_1_]) {
     for(;it < end;) {
         it = memchr(it, '\n', cast__(size_t)(end-it));
         if (!it || it >= end) { break; }
-        size_t index;
+        size_t index = 0;
         try(size_t_from(&index, it - textbuf_items(tb)));
         if(NULL == arlfn(size_t, append)(&tb->eols, &index)) { return "arlfn failed to append"; }
         ++it;
