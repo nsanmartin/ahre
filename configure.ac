@@ -1,6 +1,6 @@
 AC_PREREQ([2.69])
 
-AC_INIT([ahre], [0.1.0], [ahre@example.invalid])
+AC_INIT([ahre], [0.2.14], [ahre@nongnu.org])
 AC_CONFIG_SRCDIR([ahre.c])
 AC_CONFIG_HEADERS([ahre-config.h])
 AM_INIT_AUTOMAKE([foreign subdir-objects -Wportability])
