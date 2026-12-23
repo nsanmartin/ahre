@@ -114,15 +114,39 @@ typedef struct {
 
 
 
+static inline Err
+wrapped_ui_fgets(char* line[_1_], char* out[_1_], size_t offset, int size, FILE* stream, bool eof[_1_]) {
+    Err err                           = Ok;
+    *eof                              = false;
+    struct sigaction interrupt_action = get_interrupt_action();
+    struct sigaction old_action       = {0};
+    sigaction(SIGINT,&interrupt_action, &old_action);
+
+Start:
+    errno = 0;
+    *line = fgets(*out + offset, size, stream);
+    *eof  = feof(stream);
+    if (!*line) {
+        int fgets_errno = errno;
+        if (ferror(stream) && fgets_errno == EINTR) { clearerr(stream); goto Start; };
+        if (*eof) { clearerr(stream); *out[0] = '\0'; goto Clean; }
+        err = err_fmt("error: fgets failure: %s", strerror(fgets_errno));
+        goto Clean;
+    }
+
+Clean:
+    sigaction(SIGINT, &old_action, NULL);
+    return err;
+}
 
 /* fgets */
 static inline Err ui_fgets_readline(Session* s, const char* prompt, char* out[_1_]) {
     (void)s;
     if (prompt) fwrite(prompt, 1, strlen(prompt), stdout);
     const size_t DEFAULT_FGETS_SIZE = 256;
-    size_t len = DEFAULT_FGETS_SIZE;
-    size_t readlen = 0;
-    *out = NULL;
+    size_t len                      = DEFAULT_FGETS_SIZE;
+    size_t readlen                  = 0;
+    *out                            = NULL;
 
     while (1) {
         char* realloc_res = std_realloc(*out, len);
@@ -131,13 +155,16 @@ static inline Err ui_fgets_readline(Session* s, const char* prompt, char* out[_1
             *out = NULL;
             return "error: realloc failure in fgets readline";
         }
-        *out = realloc_res;
-        char* line = fgets(*out + readlen, cast__(int)(len - readlen), stdin);
-        if (!line) {
-            if (feof(stdin)) { clearerr(stdin); *out[0] = '\0'; return Ok; }
-            return err_fmt("error: fgets failure: %s", strerror(errno));
-        }
-        if (strchr(line, '\n')) return Ok;
+
+        *out       = realloc_res;
+        char* line = NULL;
+        bool eof   = false;
+
+        try(wrapped_ui_fgets(&line, out, readlen, cast__(int)(len - readlen), stdin, &eof));
+        if (eof) { std_free(*out); *out = NULL; return Ok; }
+        if (!line) return Ok;
+
+        if (strchr(line, '\n')) return Ok;;
         readlen = len - 1;
         len += DEFAULT_FGETS_SIZE;
     }
