@@ -19,6 +19,10 @@ along with ahre; see the file LICENSE or see
 #ifndef AHRE_AHRE___H__
 #define AHRE_AHRE___H__
 
-#define AHRE_VERSION "0.2.13"
+#ifndef PACKAGE_VERSION
+#define AHRE_VERSION "unreleased"
+#else
+#define AHRE_VERSION PACKAGE_VERSION
+#endif
 
 #endif
