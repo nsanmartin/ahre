@@ -15,7 +15,7 @@ tests: test_ed_write test_range test_buf test_error test_iconv test_url \
 	test_tab-node test_tabs
 
 
-include ../src/Makefile
+include ../src/Makefile.dev
 
 AHRE_UTESTS=$(REPO_DIR)/utests
 SANITIZE_FLAGS:= -fsanitize=leak,undefined,null,bounds,pointer-overflow

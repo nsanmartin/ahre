@@ -7,31 +7,31 @@
 
 
 all:
-	$(MAKE) -C src ../build/ahre
+	$(MAKE) -C src -f Makefile.dev ../build/ahre
 
 
 install:
-	$(MAKE) -C src install
+	$(MAKE) -C src -f Makefile.dev install
 
 
 uninstall:
-	$(MAKE) -C src uninstall
+	$(MAKE) -C src -f Makefile.dev uninstall
 
 
 ta: tags ahre
 
 
 ahre:
-	$(MAKE) -C src ../build/ahre
+	$(MAKE) -C src -f Makefile.dev ../build/ahre
 
 
 run_tests:
-	$(MAKE) -C utests run_tests
+	$(MAKE) -C utests -f Makefile.dev run_tests
 
 
 check:
-	$(MAKE) -C hotl/tests utests
-	$(MAKE) -C utests run_tests
+	$(MAKE) -C hotl/tests -f Makefile.dev utests
+	$(MAKE) -C utests -f Makefile.dev run_tests
 
 
 debug:

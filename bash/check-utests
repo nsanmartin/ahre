@@ -1,12 +1,13 @@
+MAKECMD="make -f Makefile.dev"
 _check_compiler_() {
     local CComp=$1 CFlags=$2
-    make clean &&
-        CC="$CComp" CFLAGS="$CFlags" make ahre && make clean &&
-        CC="$CComp" CFLAGS="$CFlags" make run_tests &&
+    ${MAKECMD} clean &&
+        CC="$CComp" CFLAGS="$CFlags" ${MAKECMD} ahre && ${MAKECMD} clean &&
+        CC="$CComp" CFLAGS="$CFlags" ${MAKECMD} run_tests &&
         for f in build/test_*; do "./$f" || return 1; done
 }
 
 _check_compiler_ tcc "-DAHRE_QUICKJS_DISABLED=1" \
     && _check_compiler_ clang \
     && _check_compiler_ gcc \
-    && make clean
+    && ${MAKECMD} clean
