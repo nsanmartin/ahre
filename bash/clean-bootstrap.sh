@@ -4,9 +4,11 @@ files=(
     ./Makefile.in
     ./aclocal.m4
     ./ahre-config.h.in
+    ./ahre-config.h.in~
     ./ar-lib
     ./compile
     ./configure
+    ./configure~
     ./depcomp
     ./install-sh
     ./missing

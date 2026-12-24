@@ -28,7 +28,6 @@ along with ahre; see the file LICENSE or see
 
 #include <stdio.h>
 #include <quickjs.h>
-#include <quickjs-libc.h>
 
 
 #include "error.h"
