@@ -27,4 +27,4 @@ read -r -d '' TermuxFLAGS << 'EOF'
 EOF
 
 export AHRE_CFLAGS="$TermuxFLAGS"  
-make AHRE_QUICKJS_DISABLED=1
+make -f Makefile.dev AHRE_QUICKJS_DISABLED=1

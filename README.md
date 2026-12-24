@@ -34,11 +34,39 @@ __/__/__/___________/__/__/__/
 + [libcurl](https://curl.se/libcurl/) https://github.com/curl/curl
 + [lexbor](https://lexbor.com/) https://github.com/lexbor/lexbor
 
-## Git submodules:
+## Git submodule:
 + hotl     (repo: https://codeberg.org/nsm/hotl)
-+ quickjs  (repo: https://github.com/quickjs-ng/quickjs)
 
 ## Build instructions
+
+Once you installed liblexbor and libquickjs, clone the repo
+
+```bash
+git clone
+git submodule update --init
+```
+
+(to update: `git submodule update --recursive --remote`)
+
+configure:
+
+```
+autoreconf -fi
+./configure
+```
+
+If you don't install libquickjs-ng you can:
+
+```
+./configure --without-quickjs-ng
+```
+
+and build:
+
+```
+make
+```
+
 ### Lexbor installation
 
 If you package manager does not include lexbor install from sources.
@@ -63,64 +91,70 @@ sudo ldconfig
 
 if `liblexbor.so.2 not found` when running `ahre`.
 
-### System dependant Dependencies
-#### Termux
+### QuickJs-NG installation
+```bash
+git clone https://github.com/jcbhmr/quickjs-ng.git
+cd quickjs
+make
+sudo make install
+```
+
+I had to add /usr/local/lib/pkgconfig/quickjs-ng.pc since make install does not
+
+```
+prefix=/usr/local
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include/
+
+Name: quickjs-ng
+Description: QuickJS-NG JavaScript engine
+URL: https://github.com/quickjs-ng/quickjs
+Version: @QJS_VERSION_MAJOR@.@QJS_VERSION_MINOR@.@QJS_VERSION_PATCH@
+Libs: -L${libdir} -lqjs
+Libs.private: @qjs_libs@
+Cflags: -I${includedir}
+
+```
+
+
+### Build in Termux
 ```bash
 pkg install libandroid-wordexp
 pkg install libiconv
-export LDFLAGS="-landroid-wordexp -liconv"
-make AHRE_QUICKJS_DISABLED=1
+autoreconf -fi
+./configure --without-quickjs-ng
+make
 ```
 
-Run `bash/make-termux.sh` if you want to type less.
+Or with the deprecated manual aproach: `bash/make-termux.sh`.
 
-#### Debian/Ubuntu
-```bash
-sudo apt install libcurl4-openssl-dev
-```
-or
+### Debian/Ubuntu
 
-```bash
-sudo apt install libcurl4-gnutls-dev
-```
+You may find .deb releaes of ahre: https://download.savannah.nongnu.org/releases/ahre/
 
-Debian sid includes lexbor:
+Build dependencies in debian are `libcurl4-openssl-dev` (or `libcurl4-gnutls-dev`),
+`liblexbor-dev` and `libquickjs-ng-dev` (these two are available in sid).
+Debian sid includes lexbor and quickjs:
 
-```bash
-sudo apt install liblexbor-dev
-```
 
-### Clone Repo
-
-```bash
-git clone
-git submodule update --init
-```
-
-(to update: `git submodule update --recursive --remote`)
-
-### Build
-```bash
-mkdir build
-make ahre
-```
-
-To build with no quickjs (and hence no js):
-`CFLAGS=-DAHRE_QUICKJS_DISABLED make`
-
-#### tcc build
+### tcc build
 To build with tcc you need to disable regex passing the `AHRE_REGEX_DISABLED` flag:
 
 `CC=tcc CFLAGS=-DAHRE_REGEX_DISABLED make`
+
+(`configure` script does this for you if CC is tcc).
 
 In raspberry pi, tcc build with quickjs enabled fails so qjs should be disabled there:
 
 `CC=tcc CFLAGS="-DAHRE_REGEX_DISABLED -DAHRE_QUICKJS_DISABLED" make`
 
+(if you build with `configre` script: `./configure --without-quickjs-ng`).
+
 ## Run
 
 ```
-./build/ahre -d 'q=ahre' lite.duckduckgo.com/lite
+./ahre -d 'q=ahre' lite.duckduckgo.com/lite
 
 ```
 
