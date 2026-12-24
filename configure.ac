@@ -62,6 +62,20 @@ AC_DEFUN([AHRE_CHECK_LINK_FLAG], [
   LDFLAGS="$ahre_save_LDFLAGS"
 ])
 
+AC_MSG_CHECKING([whether building on Termux/Android])
+AS_IF([test -n "$TERMUX_VERSION"], [
+  AC_MSG_RESULT([yes])
+
+  AC_CHECK_LIB([android-wordexp], [wordexp],
+    [LDFLAGS="$LDFLAGS -landroid-wordexp"],
+    [AC_MSG_ERROR([libandroid-wordexp not found (pkg install libandroid-wordexp)])])
+
+  AC_CHECK_LIB([iconv], [iconv_open],
+    [LDFLAGS="$LDFLAGS -liconv"],
+    [AC_MSG_ERROR([libiconv not found (pkg install libiconv)])])
+], [
+  AC_MSG_RESULT([no])
+])
 AHRE_CFLAGS=""
 AHRE_LDFLAGS=""
 
