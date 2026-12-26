@@ -46,6 +46,9 @@ AHRE_CFLAGS += $(CFLAGS) \
 
 
 
+ifndef AHRE_QUICKJS_SRC_DIR
+$(error AHRE_QUICKJS_SRC_DIR not defined, should point to quickjs sources)
+endif
 AHRE_OBJDIR  = $(REPO_DIR)/build/debug
 AHRE_BUILD   = $(REPO_DIR)/build/debug
 AHRE_SRCDIR  = $(REPO_DIR)/src
