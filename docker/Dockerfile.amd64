@@ -1,0 +1,37 @@
+# Docker image for both building and running ahre on a Debian x86-64
+# system.
+#
+# Build the image: docker build -t ahre -f Dockerfile.amd64 .
+#          Run it: docker run -it ahre
+
+FROM debian:sid-slim
+
+ARG USERNAME=ahre
+ARG USER_ID=999
+ARG GROUP_ID=999
+ARG CONFIGURE=--without-quickjs-ng
+
+RUN groupadd -g $GROUP_ID $USERNAME
+RUN useradd -u $USER_ID -g $GROUP_ID --system --shell /sbin/nologin $USERNAME
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && \
+    apt-get install -y -q --no-install-recommends \
+    autoconf \
+    automake \
+    ca-certificates \
+    gcc \
+    libcurl4-openssl-dev \
+    liblexbor-dev \
+    make
+
+COPY --chown=$USERNAME . /ahre
+USER $USERNAME
+WORKDIR /ahre
+RUN ./bootstrap.sh
+RUN mkdir build ; \
+    cd build ; \
+    ../configure $CONFIGURE && \
+    make ahre
+
+ENTRYPOINT ["/ahre/build/ahre"]
