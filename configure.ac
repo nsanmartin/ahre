@@ -23,6 +23,9 @@ AC_CHECK_LIB([m], [pow],
   [AC_MSG_ERROR([libm not found])])
 AC_SUBST([MATH_LIBS])
 
+# ahre/configure.ac
+AC_CONFIG_SUBDIRS([hotl])
+
 # ------------------------------------------------------------------
 # Feature-test helpers
 # ------------------------------------------------------------------

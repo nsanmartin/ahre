@@ -223,8 +223,7 @@ test_utils_LDADD        = \
 	src/str.$(OBJEXT) \
 	$(AHRE_LIBS)
 
-# TESTS = $(check_PROGRAMS)
-TESTS = $(check_PROGRAMS) bash/run-hotl-utests.sh
-EXTRA_DIST = README.md LICENSE bash/run-hotl-utests.sh
+SUBDIRS = hotl
 
-# EXTRA_DIST = README.md LICENSE
+TESTS = $(check_PROGRAMS)
+EXTRA_DIST = README.md LICENSE src/*.h utests/utests.h
