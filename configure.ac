@@ -7,10 +7,29 @@ AM_INIT_AUTOMAKE([foreign subdir-objects -Wportability])
 
 AC_PROG_CC
 AC_PROG_INSTALL
-AM_PROG_CC_C_O
 AC_PROG_RANLIB
 
 PKG_PROG_PKG_CONFIG
+
+# ------------------------------------------------------------------
+# Verify the hotl submodule has been initialized.
+# A freshly cloned repo without `git submodule update --init` leaves
+# hotl/ empty, which would otherwise fail later with opaque errors.
+# ------------------------------------------------------------------
+AC_MSG_CHECKING([whether hotl submodule contains hotl.h])
+AS_IF([ls "$srcdir"/hotl/hotl.h >/dev/null 2>&1], [
+  AC_MSG_RESULT([yes])
+], [
+  AC_MSG_RESULT([no])
+  AC_MSG_ERROR([
+    The hotl submodule appears to be uninitialized (hotl.h not found
+    in hotl/). Initialize it with:
+
+        git submodule update --init --recursive
+
+    then re-run ./configure.
+  ])
+])
 
 # ------------------------------------------------------------------
 # Required dependencies
@@ -157,7 +176,7 @@ AC_LINK_IFELSE(
 # ASan produces a -Wstringop-overflow false positive, so we keep that
 # single flag clang-only.
 # ------------------------------------------------------------------
-CC_BASENAME=`basename "$CC"`
+CC_BASENAME=$(basename "$CC")
 
 # ------------------------------------------------------------------
 # Optional: runtime sanitizers
