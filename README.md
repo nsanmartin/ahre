@@ -151,6 +151,25 @@ In raspberry pi, tcc build with quickjs enabled fails so qjs should be disabled 
 
 (if you build with `configre` script: `./configure --without-quickjs-ng`).
 
+### Docker
+
+If your system has [Docker](https://www.docker.com/) installed, you
+can build and run `ahre` in a Docker image (see
+[Dockerfile.amd64](./docker/Dockerfile.amd64) for details).
+
+To build the image, run the following line in the project's top level
+directory:
+
+```sh
+docker build -t ahre -f docker/Dockerfile.amd64 .
+```
+
+Then launch `ahre` by running the image:
+
+```sh
+docker run -it ahre
+```
+
 ## Run
 
 ```
