@@ -7,6 +7,7 @@ AM_INIT_AUTOMAKE([foreign subdir-objects -Wportability])
 
 AC_PROG_CC
 AC_PROG_INSTALL
+AM_PROG_CC_C_O
 AC_PROG_RANLIB
 
 PKG_PROG_PKG_CONFIG
