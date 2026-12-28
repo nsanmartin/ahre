@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+hotl/clean-autoreconf.sh hotl
+
 files=(
     ./Makefile.in
     ./aclocal.m4
