@@ -50,6 +50,8 @@ file:
 *.Po
 *.Tpo
 /ahre
+/src/.deps/
+/src/.dirstamp
 
 # Test artifacts
 /test-suite.log
