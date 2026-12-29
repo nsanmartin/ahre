@@ -50,6 +50,7 @@ Err file_read(FilePtr fp[1], char* mem, size_t len, size_t read[1]);
 Err expand_path(const char *path, Str out[_1_]);
 bool path_is_dir(const char* path);
 struct sigaction get_interrupt_action(void);
+void unset_interrupt_flag(void);
 bool interrupt_flag(void);
 Err append_fnames_from_dir(const char* dir_path, ArlOf(Str) fnames[1]);
 Err file_write_flush_strview(FilePtr fp, StrView s);

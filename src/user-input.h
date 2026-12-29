@@ -120,6 +120,7 @@ wrapped_ui_fgets(char* line[_1_], char* out[_1_], size_t offset, int size, FILE*
     *eof                              = false;
     struct sigaction interrupt_action = get_interrupt_action();
     struct sigaction old_action       = {0};
+    unset_interrupt_flag();
     sigaction(SIGINT,&interrupt_action, &old_action);
 
 Start:
@@ -128,7 +129,7 @@ Start:
     *eof  = feof(stream);
     if (!*line) {
         int fgets_errno = errno;
-        if (ferror(stream) && fgets_errno == EINTR) { clearerr(stream); goto Start; };
+        if (interrupt_flag() && ferror(stream) && fgets_errno == EINTR) { clearerr(stream); goto Start; };
         if (*eof) { clearerr(stream); *out[0] = '\0'; goto Clean; }
         err = err_fmt("error: fgets failure: %s", strerror(fgets_errno));
         goto Clean;

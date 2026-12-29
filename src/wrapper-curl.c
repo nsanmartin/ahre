@@ -104,6 +104,7 @@ Err
 w_curl_multi_perform_poll(CURLM* multi, ArlOf(CurlMultiSgPtr) failed[_1_]) {
     struct sigaction interrupt_action = get_interrupt_action();
     struct sigaction old_action = {0};
+    unset_interrupt_flag();
     sigaction(SIGINT,&interrupt_action, &old_action);
 
     int running;

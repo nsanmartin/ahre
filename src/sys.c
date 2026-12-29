@@ -220,9 +220,10 @@ file_read(FilePtr fp[1], char* mem, size_t len, size_t read[1]) {
 
 
 static volatile sig_atomic_t interrupt_flag__ = 0;
+void unset_interrupt_flag(void) { interrupt_flag__ = 0; }
 bool interrupt_flag(void) {
     bool res = interrupt_flag__ != 0;
-    interrupt_flag__ = 0;
+    unset_interrupt_flag();
     return res;
 }
 static void set_interrupt_flag(int sig) {
