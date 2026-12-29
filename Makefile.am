@@ -226,4 +226,4 @@ test_utils_LDADD        = \
 SUBDIRS = hotl
 
 TESTS = $(check_PROGRAMS)
-EXTRA_DIST = README.md LICENSE src/*.h utests/utests.h
+EXTRA_DIST = README.md LICENSE src/*.h utests/utests.h doc/*.*
