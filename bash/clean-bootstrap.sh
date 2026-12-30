@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+[ -f ./Makefile ] && make distclean
+
 hotl/clean-autoreconf.sh hotl
 
 files=(

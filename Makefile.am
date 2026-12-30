@@ -227,3 +227,9 @@ SUBDIRS = hotl
 
 TESTS = $(check_PROGRAMS)
 EXTRA_DIST = README.md LICENSE src/*.h utests/utests.h doc/*.*
+
+install:
+	$(MAKE) $(AM_MAKEFLAGS) install-am
+
+uninstall:
+	$(MAKE) $(AM_MAKEFLAGS) uninstall-am
